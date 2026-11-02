@@ -5,7 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.academics.models import AcademicYear, YearStatus
+from apps.academics.models import AcademicYear, Classroom, YearStatus
 from apps.academics.serializers import (
     AcademicYearCreateSerializer,
     AcademicYearSerializer,
@@ -22,7 +22,7 @@ class AcademicYearViewSet(viewsets.GenericViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_permissions(self):
-        if self.action in ("create", "close"):
+        if self.action in ("create", "close", "promote"):
             return [IsAdminEtablissement()]
         return [IsAuthenticated()]
 
@@ -83,3 +83,127 @@ class AcademicYearViewSet(viewsets.GenericViewSet):
         year.is_current = False
         year.save(update_fields=["status", "closed_at", "closed_by", "is_current"])
         return Response(AcademicYearSerializer(year).data)
+
+    @action(detail=True, methods=["post"], url_path="promote")
+    def promote(self, request, pk=None):
+        """POST /academic-years/{id}/promote — preview puis publication.
+
+        dryRun=True  → prévisualisation des décisions sans écriture.
+        dryRun=False → publie : applique chaque décision (promoted/repeat/
+        graduated/transferred), garde l'audit (élève, classes, auteur).
+        """
+        from apps.academics.models import Promotion, PromotionDecision
+        from apps.students.models import Student
+
+        year = self.get_object()
+        if year.status != YearStatus.CLOSED:
+            return Response(
+                {
+                    "message": "Clôturez l'année avant de publier la promotion.",
+                    "code": "year_not_closed",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        if Promotion.objects.filter(source_year=year, status="published").exists():
+            return Response(
+                {"message": "Promotion déjà publiée.", "code": "already_published"},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        decisions = request.data.get("decisions", [])
+        dry_run = request.data.get("dryRun", True)
+        if not decisions:
+            return Response(
+                {
+                    "message": "Aucune décision fournie.",
+                    "code": "no_decisions",
+                    "fieldErrors": {"decisions": "Requis."},
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Résolution + validation de chaque décision
+        resolved, errors = [], {}
+        valid_statuses = {c for c, _ in PromotionDecision._meta.get_field("status").choices}
+        for i, d in enumerate(decisions):
+            student = Student.objects.filter(pk=d.get("studentId"), academic_year=year).first()
+            if student is None:
+                errors[f"decisions[{i}]"] = "Élève introuvable pour cette année."
+                continue
+            if d.get("status") not in valid_statuses:
+                errors[f"decisions[{i}]"] = f"Statut invalide ({sorted(valid_statuses)})."
+                continue
+            to_class = None
+            if d.get("toClassroomId"):
+                to_class = Classroom.objects.filter(pk=d["toClassroomId"]).first()
+                if to_class is None:
+                    errors[f"decisions[{i}]"] = "Classe cible introuvable."
+                    continue
+            resolved.append((student, d["status"], to_class, d.get("note", "")))
+        if errors:
+            return Response(
+                {"message": "Décisions invalides.", "code": "invalid_decisions", "fieldErrors": errors},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if dry_run:
+            return Response(
+                {
+                    "dryRun": True,
+                    "year": year.name,
+                    "decisions": [
+                        {
+                            "studentId": str(s.pk),
+                            "studentName": s.name,
+                            "fromClassroom": s.class_name,
+                            "toClassroom": c.name if c else None,
+                            "status": st,
+                            "note": n,
+                        }
+                        for s, st, c, n in resolved
+                    ],
+                }
+            )
+
+        # Publication : cible = année suivante (créée si absente)
+        target_year = (
+            AcademicYear.objects.exclude(pk=year.pk)
+            .exclude(status=YearStatus.CLOSED)
+            .order_by("start_date")
+            .first()
+        )
+        promotion = Promotion.objects.create(
+            source_year=year, target_year=target_year, published_by=request.user
+        )
+        for student, st, to_class, note in resolved:
+            PromotionDecision.objects.create(
+                promotion=promotion,
+                student=student,
+                from_classroom=student.classroom,
+                to_classroom=to_class,
+                status=st,
+                note=note,
+                decided_by=request.user,
+            )
+            if st == "promoted":
+                student.classroom = to_class or student.classroom
+                student.academic_year = target_year
+                student.status = "Ancien"
+            elif st == "repeat":
+                student.academic_year = target_year
+                student.status = "Redoublant"
+            else:  # graduated / transferred → archivés, année d'origine conservée
+                student.is_archived = True
+            student.save()
+
+        promotion.status = "published"
+        promotion.published_at = timezone.now()
+        promotion.save(update_fields=["status", "published_at"])
+        return Response(
+            {
+                "promotionId": str(promotion.pk),
+                "status": "published",
+                "decisionsApplied": len(resolved),
+            },
+            status=status.HTTP_201_CREATED,
+        )

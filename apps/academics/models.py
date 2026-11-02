@@ -30,6 +30,68 @@ class AcademicYear(TenantScopedModel):
         return self.name
 
 
+class PromotionStatus(models.TextChoices):
+    PROMOTED = "promoted", "Admis"
+    REPEAT = "repeat", "Redoublant"
+    GRADUATED = "graduated", "Diplômé"
+    TRANSFERRED = "transferred", "Sortant/Transfert"
+
+
+class Promotion(TenantScopedModel):
+    """Promotion d'une année vers la suivante — auditée, jamais destructive."""
+
+    source_year = models.ForeignKey(
+        AcademicYear, on_delete=models.CASCADE, related_name="promotions_from"
+    )
+    target_year = models.ForeignKey(
+        AcademicYear,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="promotions_to",
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=[("draft", "Brouillon"), ("published", "Publiée")],
+        default="draft",
+    )
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class PromotionDecision(TenantScopedModel):
+    """Décision individuelle par élève — conservée avec l'année d'origine
+    et l'auteur (exigence audit du contrat)."""
+
+    promotion = models.ForeignKey(
+        Promotion, on_delete=models.CASCADE, related_name="decisions"
+    )
+    student = models.ForeignKey("students.Student", on_delete=models.CASCADE)
+    from_classroom = models.ForeignKey(
+        "Classroom",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="promotions_out",
+    )
+    to_classroom = models.ForeignKey(
+        "Classroom",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="promotions_in",
+    )
+    status = models.CharField(max_length=12, choices=PromotionStatus.choices)
+    note = models.CharField(max_length=300, blank=True)
+    decided_by = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True
+    )
+
+
 class Cycle(TenantScopedModel):
     """Cycle / faculté / filière — regroupe des classes selon le type d'établissement."""
 

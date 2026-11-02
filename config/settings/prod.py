@@ -1,6 +1,17 @@
 from .base import *  # noqa: F401,F403
 
+# MySQL via PyMySQL quand DATABASE_URL=mysql:// (PythonAnywhere offre MySQL)
+if env("DATABASE_URL", default="").startswith("mysql"):
+    import pymysql
+
+    pymysql.install_as_MySQLdb()
+
 DEBUG = False
+
+# PythonAnywhere : pas de worker Celery possible en compte gratuit —
+# les tâches (SMS, emails) tournent en ligne. Mettre False + broker externe
+# (Upstash/Redis Cloud) sur un plan payant avec always-on task.
+CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=True)
 
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
