@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: serif; padding: 60px; }
+  .header { text-align: center; margin-bottom: 40px; }
+  .title { font-size: 22px; font-weight: bold; text-decoration: underline;
+           margin: 30px 0; text-align: center; }
+  .body { font-size: 15px; line-height: 2; text-align: justify; }
+  .footer { margin-top: 60px; text-align: right; }
+  .stamp { margin-top: 80px; color: #999; font-size: 11px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <strong>{{ tenant.name }}</strong><br>
+    {{ tenant.address }} {{ tenant.city }}<br>
+    <small>Année académique {{ year }}</small>
+  </div>
+  <div class="title">CERTIFICAT DE SCOLARITÉ</div>
+  <div class="body">
+    Le soussigné, responsable de <strong>{{ tenant.name }}</strong>, certifie que
+    l'élève <strong>{{ student.name }}</strong>, matricule
+    <strong>{{ student.matricule }}</strong>, né(e) le {{ student.dob }} à
+    {{ student.pob }}, est régulièrement inscrit(e) en classe de
+    <strong>{{ student.class_name }}</strong> pour l'année académique
+    <strong>{{ year }}</strong>.
+    <br><br>
+    En foi de quoi, le présent certificat lui est délivré pour servir et
+    valoir ce que de droit.
+  </div>
+  <div class="footer">Fait à {{ tenant.city }}, le {{ today }}</div>
+  <div class="stamp">N° {{ number }} — Document généré par SOMA</div>
+</body>
+</html>

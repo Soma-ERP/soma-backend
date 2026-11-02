@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: sans-serif; padding: 30px; font-size: 12px; }
+  .header { text-align: center; margin-bottom: 20px; }
+  .school { font-weight: bold; color: #ab3500; font-size: 16px; }
+  .title { color: #ff6b35; font-size: 14px; letter-spacing: 1px; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+  th { background: #fcf0ea; color: #ab3500; }
+  .meta { margin: 8px 0; }
+  .average { font-size: 18px; font-weight: bold; color: #ab3500; text-align: center; margin: 16px 0; }
+  .footer { margin-top: 40px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="school">{{ tenant.name }}</div>
+    <div class="title">BULLETIN DE NOTES — {{ bulletin.term }}</div>
+    <div>Année {{ tenant.current_academic_year }}</div>
+  </div>
+  <div class="meta"><strong>Élève :</strong> {{ bulletin.studentName }}</div>
+  <div class="meta"><strong>Matricule :</strong> {{ bulletin.matricule }} — <strong>Classe :</strong> {{ bulletin.className }}</div>
+  <table>
+    <tr><th>Matière</th><th>Coef</th><th>Moyenne /20</th></tr>
+    {% for line in bulletin.subjects %}
+    <tr><td>{{ line.subject }}</td><td>{{ line.coefficient }}</td><td>{{ line.average }}</td></tr>
+    {% endfor %}
+  </table>
+  <div class="average">Moyenne générale : {{ bulletin.overallAverage|default:"—" }} /20</div>
+  {% if config.show_conduct %}<div>Conduite : {{ bulletin.conductScore }}/20</div>{% endif %}
+  {% if config.show_absences %}<div>Absences non justifiées : {{ bulletin.unjustifiedAbsencesHours }} h</div>{% endif %}
+  <div>Appréciation : <strong>{{ bulletin.appreciation }}</strong></div>
+  {% if config.show_signature %}
+  <div class="footer"><span>Le parent</span><span>Le responsable</span></div>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: sans-serif; padding: 40px; }
+  .box { border: 2px dashed #ff6b35; padding: 24px; max-width: 480px; }
+  .title { color: #ab3500; font-weight: bold; font-size: 16px; text-align: center; }
+  .field { margin: 8px 0; font-size: 13px; }
+  .label { color: #666; font-size: 11px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="title">BILLET D'ENTRÉE EN CLASSE</div>
+    <div class="field"><span class="label">Élève :</span> {{ student.name }}</div>
+    <div class="field"><span class="label">Matricule :</span> {{ student.matricule }}</div>
+    <div class="field"><span class="label">Classe :</span> {{ student.class_name }}</div>
+    <div class="field"><span class="label">Date :</span> {{ date }}</div>
+    <div class="field"><span class="label">Motif :</span> {{ motif|default:"Absence régularisée" }}</div>
+    <div class="field"><span class="label">Délivré par :</span> {{ issued_by }}</div>
+  </div>
+</body>
+</html>

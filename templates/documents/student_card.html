@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: sans-serif; width: 340px; border: 2px solid #ab3500;
+         border-radius: 8px; padding: 16px; }
+  .header { text-align: center; border-bottom: 1px solid #ff6b35; padding-bottom: 8px; }
+  .school { font-weight: bold; color: #ab3500; font-size: 15px; }
+  .title { color: #ff6b35; font-size: 12px; letter-spacing: 2px; }
+  .field { margin: 6px 0; font-size: 13px; }
+  .label { color: #666; font-size: 11px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="school">{{ tenant.name }}</div>
+    <div class="title">CARTE D'ÉLÈVE {{ tenant.current_academic_year }}</div>
+  </div>
+  <div class="field"><span class="label">Nom :</span> {{ student.name }}</div>
+  <div class="field"><span class="label">Matricule :</span> {{ student.matricule }}</div>
+  <div class="field"><span class="label">Classe :</span> {{ student.class_name }}</div>
+  <div class="field"><span class="label">Né(e) le :</span> {{ student.dob }} à {{ student.pob }}</div>
+</body>
+</html>
