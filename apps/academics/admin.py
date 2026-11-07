@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from apps.academics.models import AcademicYear, Classroom, Cycle, Subject
+from apps.academics.models import (
+    AcademicYear,
+    Classroom,
+    Cycle,
+    Promotion,
+    PromotionDecision,
+    Subject,
+)
 
 
 @admin.register(AcademicYear)
@@ -21,3 +28,16 @@ class SubjectAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Cycle)
+
+
+@admin.register(Promotion)
+class PromotionAdmin(admin.ModelAdmin):
+    list_display = ("id", "source_year", "target_year", "status", "published_at", "tenant")
+    list_filter = ("status", "source_year")
+
+
+@admin.register(PromotionDecision)
+class PromotionDecisionAdmin(admin.ModelAdmin):
+    list_display = ("student", "from_classroom", "to_classroom", "status", "promotion")
+    list_filter = ("status",)
+    search_fields = ("student__name",)

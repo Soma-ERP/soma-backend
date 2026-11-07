@@ -23,3 +23,6 @@ class TeacherAdmin(admin.ModelAdmin):
 
 admin.site.register(TimetableSlot)
 admin.site.register(PedagogicalFollowUp)
+
+
+admin.site.register(TeacherAssignment)
