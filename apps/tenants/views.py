@@ -49,7 +49,7 @@ class TenantViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "patch"]
 
     def get_permissions(self):
-        if self.action in ("create", "list"):
+        if self.action in ("create", "list", "clients"):
             return [IsSuperAdminSoma()]
         return [IsSuperAdminOrTenantAdmin()]
 
@@ -113,6 +113,50 @@ class TenantViewSet(viewsets.ModelViewSet):
         user = serializer.create_user_for_tenant(tenant, invited_by=request.user)
         create_invite(user, invited_by=request.user)
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["get"], url_path="clients")
+    def clients(self, request):
+        """GET /tenants/clients — vue propriétaire : responsables d'établissement en premier,
+        leurs sous-comptes rattachés (secrétaire, intendant, surveillant…)."""
+        members_by_tenant: dict = {}
+        for member in User.objects.select_related("tenant").order_by("first_name"):
+            members_by_tenant.setdefault(member.tenant_id, []).append(member)
+
+        def member_payload(user: User) -> dict:
+            return {
+                "id": str(user.id),
+                "email": user.email,
+                "full_name": f"{user.first_name} {user.last_name}".strip() or user.email,
+                "role": user.role,
+                "status": user.status,
+                "last_login": user.last_login,
+                "date_joined": user.date_joined,
+            }
+
+        clients = []
+        for tenant in Tenant.objects.all().order_by("name"):
+            members = members_by_tenant.get(tenant.pk, [])
+            responsable = next(
+                (m for m in members if m.role == "ADMIN_ETABLISSEMENT"), None
+            )
+            sub_accounts = [member_payload(m) for m in members if m is not responsable]
+            clients.append(
+                {
+                    "id": str(tenant.pk),
+                    "name": tenant.name,
+                    "display_name": tenant.display_name,
+                    "type": tenant.type,
+                    "language_section": tenant.language_section,
+                    "country": tenant.country,
+                    "is_active": tenant.is_active,
+                    "trial_ends_at": tenant.trial_ends_at,
+                    "created_at": tenant.created_at,
+                    "responsable": member_payload(responsable) if responsable else None,
+                    "sub_accounts": sub_accounts,
+                    "sub_accounts_count": len(sub_accounts),
+                }
+            )
+        return Response({"data": clients, "meta": {"count": len(clients)}})
 
     @action(detail=True, methods=["patch"], url_path="profile")
     def profile(self, request, pk=None):
