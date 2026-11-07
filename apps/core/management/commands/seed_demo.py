@@ -53,7 +53,8 @@ class Command(BaseCommand):
             name="Lycée Bilingue de Yaoundé",
             defaults={
                 "type": "secondaire", "plan": "trial", "display_name": "LBY",
-                "city": "Yaoundé", "current_academic_year": "2025-2026",
+                "city": "Yaoundé", "language_section": "bilingue",
+                "current_academic_year": "2025-2026",
                 "onboarding_completed": True,
                 "trial_ends_at": timezone.now() + timedelta(days=30),
             },

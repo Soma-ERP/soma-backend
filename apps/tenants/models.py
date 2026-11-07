@@ -6,9 +6,18 @@ from apps.core.models import TenantScopedModel, TimeStampedModel
 
 class TenantType(models.TextChoices):
     PRIMAIRE = "primaire", "École primaire"
-    SECONDAIRE = "secondaire", "Secondaire (collège/lycée)"
+    COLLEGE = "college", "Collège"
+    LYCEE = "lycee", "Lycée"
+    COLLEGE_LYCEE = "college_lycee", "Collège & Lycée"
+    SECONDAIRE = "secondaire", "Secondaire (collège/lycée)"  # alias historique
     TECHNIQUE = "technique", "Enseignement technique"
     SUPERIEUR = "superieur", "Enseignement supérieur"
+
+
+class LanguageSection(models.TextChoices):
+    FRANCOPHONE = "francophone", "Francophone"
+    ANGLOPHONE = "anglophone", "Anglophone"
+    BILINGUE = "bilingue", "Bilingue"
 
 
 class Plan(models.TextChoices):
@@ -47,6 +56,9 @@ class Tenant(TimeStampedModel):
     city = models.CharField(max_length=100, blank=True)
     website = models.URLField(blank=True)
     locale = models.CharField(max_length=5, default="fr")
+    language_section = models.CharField(
+        max_length=15, choices=LanguageSection.choices, default=LanguageSection.FRANCOPHONE
+    )
     country = models.CharField(max_length=2, default="CM")
     currency = models.CharField(max_length=3, default="XAF")
     timezone_name = models.CharField(max_length=50, default="Africa/Douala")

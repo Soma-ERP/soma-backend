@@ -40,6 +40,10 @@ class CycleSerializer(serializers.ModelSerializer):
 
 class ClassroomSerializer(serializers.ModelSerializer):
     cycle_name = serializers.CharField(source="cycle.name", read_only=True)
+    head_teacher_name = serializers.CharField(
+        source="head_teacher.get_full_name", read_only=True, default=""
+    )
+    students_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Classroom
@@ -52,6 +56,8 @@ class ClassroomSerializer(serializers.ModelSerializer):
             "academic_year",
             "capacity",
             "head_teacher",
+            "head_teacher_name",
+            "students_count",
             "is_active",
         ]
 

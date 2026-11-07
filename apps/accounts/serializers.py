@@ -9,6 +9,7 @@ class UserSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
     tenant_name = serializers.SerializerMethodField()
     tenant_type = serializers.SerializerMethodField()
+    tenant_language_section = serializers.SerializerMethodField()
     has_pin = serializers.BooleanField(read_only=True)
     idle_lock_minutes = serializers.SerializerMethodField()
 
@@ -26,6 +27,7 @@ class UserSerializer(serializers.ModelSerializer):
             "tenant",
             "tenant_name",
             "tenant_type",
+            "tenant_language_section",
             "must_change_password",
             "has_pin",
             "idle_lock_minutes",
@@ -41,6 +43,9 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_tenant_type(self, obj):
         return obj.tenant.type if obj.tenant else None
+
+    def get_tenant_language_section(self, obj):
+        return obj.tenant.language_section if obj.tenant else None
 
     def get_idle_lock_minutes(self, obj):
         return obj.tenant.idle_lock_minutes if obj.tenant else 10

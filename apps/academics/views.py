@@ -1,3 +1,4 @@
+from django.db.models import Count
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
@@ -5,12 +6,48 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.academics.models import AcademicYear, Classroom, YearStatus
+from apps.academics.models import AcademicYear, Classroom, Cycle, Subject, YearStatus
 from apps.academics.serializers import (
     AcademicYearCreateSerializer,
     AcademicYearSerializer,
+    ClassroomSerializer,
+    CycleSerializer,
+    SubjectSerializer,
 )
 from apps.core.permissions import IsAdminEtablissement
+
+
+@extend_schema(tags=["academics"])
+class CycleViewSet(viewsets.ReadOnlyModelViewSet):
+    """GET /cycles — cycles/sections de l'établissement."""
+
+    queryset = Cycle.objects.all()
+    serializer_class = CycleSerializer
+    permission_classes = [IsAuthenticated]
+
+
+@extend_schema(tags=["academics"])
+class ClassroomViewSet(viewsets.ReadOnlyModelViewSet):
+    """GET /classrooms — classes avec cycle, PP et effectif."""
+
+    serializer_class = ClassroomSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Classroom.objects.select_related("cycle", "head_teacher", "academic_year")
+            .annotate(students_count=Count("students"))
+            .order_by("cycle__name", "name")
+        )
+
+
+@extend_schema(tags=["academics"])
+class SubjectViewSet(viewsets.ReadOnlyModelViewSet):
+    """GET /subjects — matières avec coefficients."""
+
+    queryset = Subject.objects.all()
+    serializer_class = SubjectSerializer
+    permission_classes = [IsAuthenticated]
 
 
 @extend_schema(tags=["academic-years"])
