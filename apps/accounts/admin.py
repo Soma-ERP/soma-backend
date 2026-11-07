@@ -7,9 +7,20 @@ from apps.accounts.models import Device, Invite, PasswordResetToken, User
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     ordering = ("email",)
-    list_display = ("email", "first_name", "last_name", "role", "tenant", "status")
-    list_filter = ("role", "status", "tenant")
-    search_fields = ("email", "first_name", "last_name")
+    list_display = (
+        "email",
+        "first_name",
+        "last_name",
+        "role",
+        "etablissement",
+        "type_etablissement",
+        "section",
+        "ville",
+        "status",
+    )
+    list_filter = ("role", "status", "tenant__type", "tenant__language_section", "tenant")
+    search_fields = ("email", "first_name", "last_name", "tenant__name", "tenant__display_name")
+    list_select_related = ("tenant",)
     actions = ("debloquer", "desactiver")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
@@ -31,6 +42,22 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+
+    @admin.display(description="Établissement", ordering="tenant__name")
+    def etablissement(self, obj):
+        return obj.tenant or "—"
+
+    @admin.display(description="Type", ordering="tenant__type")
+    def type_etablissement(self, obj):
+        return obj.tenant.get_type_display() if obj.tenant_id else "—"
+
+    @admin.display(description="Section", ordering="tenant__language_section")
+    def section(self, obj):
+        return obj.tenant.get_language_section_display() if obj.tenant_id else "—"
+
+    @admin.display(description="Ville", ordering="tenant__city")
+    def ville(self, obj):
+        return obj.tenant.city if obj.tenant_id else "—"
 
     @admin.action(description="Débloquer les comptes (échecs de connexion)")
     def debloquer(self, request, queryset):
