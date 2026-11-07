@@ -13,10 +13,14 @@ until python -c "
 import django, os
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.prod')
 django.setup()
-from django.db import connection
-connection.ensure_connection()
-" 2>/dev/null; do
-  sleep 2
+try:
+    from django.db import connection
+    connection.ensure_connection()
+except Exception as exc:
+    print(f'[entrypoint] DB indisponible : {exc!r}')
+    raise
+"; do
+  sleep 5
 done
 echo "[entrypoint] base de données joignable."
 
