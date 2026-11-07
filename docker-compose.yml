@@ -2,8 +2,6 @@ services:
   web:
     build: .
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
       DATABASE_URL: postgres://soma:${POSTGRES_PASSWORD:-soma}@db:5432/soma
       REDIS_URL: redis://redis:6379/0
