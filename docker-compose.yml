@@ -11,7 +11,7 @@ services:
       DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-admin@soma.com}
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-admin}
       SEED_DEMO: ${SEED_DEMO:-true}
-      SECRET_KEY: ${SECRET_KEY:?definissez SECRET_KEY dans Dokploy}
+      SECRET_KEY: ${SECRET_KEY:-change-me-en-production}
     ports:
       - "8000:8000"
     depends_on:
