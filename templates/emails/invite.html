@@ -1,0 +1,16 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<p>Bonjour <strong>{{ first_name }}</strong>,</p>
+<p>Votre compte <strong>{{ role_label }}</strong> a été créé sur l'espace de
+<strong>{{ tenant_name }}</strong>.</p>
+<p style="margin:28px 0;text-align:center;">
+  <a href="{{ invite_url }}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;">
+    Activer mon compte
+  </a>
+</p>
+<p style="font-size:13px;color:#64748b;">
+  Ce lien est valable <strong>72 heures</strong>. Si le bouton ne fonctionne pas,
+  copiez ce lien dans votre navigateur :<br>
+  <span style="word-break:break-all;">{{ invite_url }}</span>
+</p>
+{% endblock %}

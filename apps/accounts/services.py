@@ -2,10 +2,14 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.utils import timezone
 
+from django.conf import settings as django_settings
+
 from apps.accounts.models import Invite, PasswordResetToken
+from apps.core.emails import send_html_mail
+
+FRONTEND_URL = getattr(django_settings, "FRONTEND_URL", "http://localhost:4200")
 
 
 def create_invite(user, invited_by, channel="both"):
@@ -18,14 +22,15 @@ def create_invite(user, invited_by, channel="both"):
 def send_invite(invite):
     user = invite.user
     if invite.channel in ("email", "both"):
-        send_mail(
+        send_html_mail(
             subject=f"SOMA — Accès à {user.tenant}",
-            message=(
-                f"Bonjour {user.first_name},\n\n"
-                f"Votre compte {user.get_role_display()} a été créé.\n"
-                f"Lien d'activation (72 h) : /accept-invite?token={invite.token}\n"
-            ),
-            from_email=None,
+            template="invite",
+            context={
+                "first_name": user.first_name,
+                "role_label": user.get_role_display(),
+                "tenant_name": str(user.tenant),
+                "invite_url": f"{FRONTEND_URL}/accept-invite?token={invite.token}",
+            },
             recipient_list=[user.email],
         )
     if invite.channel in ("sms", "both") and user.phone:
@@ -55,10 +60,14 @@ def create_password_reset(user, channel="email"):
         expires_at=timezone.now() + timedelta(minutes=minutes),
     )
     if channel == "email":
-        send_mail(
+        send_html_mail(
             subject="SOMA — Réinitialisation du mot de passe",
-            message=f"Lien à usage unique (15 min) : /reset-password?token={reset.token}",
-            from_email=None,
+            template="password_reset",
+            context={
+                "first_name": user.first_name,
+                "tenant_name": str(user.tenant) if user.tenant_id else "SOMA",
+                "reset_url": f"{FRONTEND_URL}/reset-password?token={reset.token}",
+            },
             recipient_list=[user.email],
         )
     elif user.phone:
