@@ -1,5 +1,10 @@
-from django.contrib import admin
+from datetime import timedelta
 
+from django.contrib import admin, messages
+from django.utils import timezone
+from django.utils.html import format_html
+
+from apps.accounts.models import User
 from apps.tenants.models import Tenant, TenantModule
 
 
@@ -10,13 +15,71 @@ class TenantModuleInline(admin.TabularInline):
 
 @admin.register(Tenant)
 class TenantAdmin(admin.ModelAdmin):
-    list_display = ("name", "type", "plan", "subscription_status", "quota_students", "is_active")
-    list_filter = ("type", "plan", "subscription_status")
-    search_fields = ("name", "display_name")
+    list_display = (
+        "name",
+        "type",
+        "language_section",
+        "responsable_link",
+        "sub_accounts_count",
+        "plan",
+        "subscription_status",
+        "is_active",
+        "trial_ends_at",
+    )
+    list_filter = ("type", "language_section", "plan", "subscription_status", "is_active")
+    search_fields = ("name", "display_name", "email")
     inlines = [TenantModuleInline]
+    actions = ("suspendre", "reactiver", "prolonger_essai_30j")
+
+    @admin.display(description="Responsable", ordering="name")
+    def responsable_link(self, tenant):
+        admin_user = (
+            User.objects.filter(tenant=tenant, role="ADMIN_ETABLISSEMENT")
+            .order_by("date_joined")
+            .first()
+        )
+        if not admin_user:
+            return "—"
+        return format_html(
+            "{} <small>({})</small>",
+            admin_user.get_full_name() or admin_user.email,
+            admin_user.email,
+        )
+
+    @admin.display(description="Sous-comptes")
+    def sub_accounts_count(self, tenant):
+        count = User.objects.filter(tenant=tenant).exclude(role="ADMIN_ETABLISSEMENT").count()
+        return count
+
+    @admin.action(description="Suspendre les établissements sélectionnés")
+    def suspendre(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, f"{updated} établissement(s) suspendu(s).", messages.WARNING)
+
+    @admin.action(description="Réactiver les établissements sélectionnés")
+    def reactiver(self, request, queryset):
+        updated = queryset.update(is_active=True)
+        self.message_user(request, f"{updated} établissement(s) réactivé(s).")
+
+    @admin.action(description="Prolonger l'essai de 30 jours")
+    def prolonger_essai_30j(self, request, queryset):
+        for tenant in queryset:
+            base = tenant.trial_ends_at or timezone.now()
+            tenant.trial_ends_at = max(base, timezone.now()) + timedelta(days=30)
+            tenant.save(update_fields=["trial_ends_at"])
+        self.message_user(request, f"{queryset.count()} essai(s) prolongé(s) de 30 jours.")
 
 
 @admin.register(TenantModule)
 class TenantModuleAdmin(admin.ModelAdmin):
     list_display = ("tenant", "module", "is_active", "activated_at")
     list_filter = ("module", "is_active")
+    actions = ("activer", "desactiver")
+
+    @admin.action(description="Activer les modules")
+    def activer(self, request, queryset):
+        queryset.update(is_active=True)
+
+    @admin.action(description="Désactiver les modules")
+    def desactiver(self, request, queryset):
+        queryset.update(is_active=False)

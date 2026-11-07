@@ -10,6 +10,7 @@ class UserAdmin(BaseUserAdmin):
     list_display = ("email", "first_name", "last_name", "role", "tenant", "status")
     list_filter = ("role", "status", "tenant")
     search_fields = ("email", "first_name", "last_name")
+    actions = ("debloquer", "desactiver")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         ("Identité", {"fields": ("first_name", "last_name", "phone")}),
@@ -31,11 +32,30 @@ class UserAdmin(BaseUserAdmin):
         ),
     )
 
+    @admin.action(description="Débloquer les comptes (échecs de connexion)")
+    def debloquer(self, request, queryset):
+        updated = queryset.update(failed_login_attempts=0, locked_until=None)
+        self.message_user(request, f"{updated} compte(s) débloqué(s).")
+
+    @admin.action(description="Désactiver les comptes sélectionnés")
+    def desactiver(self, request, queryset):
+        updated = queryset.update(status="suspended")
+        self.message_user(request, f"{updated} compte(s) désactivé(s).")
+
 
 @admin.register(Invite)
 class InviteAdmin(admin.ModelAdmin):
     list_display = ("user", "channel", "status", "expires_at", "created_at")
     list_filter = ("status", "channel")
+    actions = ("renvoyer",)
+
+    @admin.action(description="Renvoyer les invitations sélectionnées")
+    def renvoyer(self, request, queryset):
+        from apps.accounts.services import send_invite
+
+        for invite in queryset:
+            send_invite(invite)
+        self.message_user(request, f"{queryset.count()} invitation(s) renvoyée(s).")
 
 
 @admin.register(Device)
