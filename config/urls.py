@@ -4,6 +4,10 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from apps.core.views import DashboardStatsView
 
+admin.site.site_header = "SOMA Éducation — Administration"
+admin.site.site_title = "SOMA Admin"
+admin.site.index_title = "Pilotage de la plateforme"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     # OpenAPI

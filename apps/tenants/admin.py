@@ -13,6 +13,20 @@ class TenantModuleInline(admin.TabularInline):
     extra = 0
 
 
+class TenantUserInline(admin.TabularInline):
+    """Comptes de l'établissement — lecture seule (gérés via leurs accès)."""
+
+    model = User
+    extra = 0
+    fields = ("email", "first_name", "last_name", "role", "status", "last_login")
+    readonly_fields = fields
+    can_delete = False
+    ordering = ("role", "first_name")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Tenant)
 class TenantAdmin(admin.ModelAdmin):
     list_display = (
@@ -29,8 +43,9 @@ class TenantAdmin(admin.ModelAdmin):
     )
     list_filter = ("type", "language_section", "filiere", "plan", "subscription_status", "is_active")
     search_fields = ("name", "display_name", "email")
-    inlines = [TenantModuleInline]
+    inlines = [TenantModuleInline, TenantUserInline]
     actions = ("suspendre", "reactiver", "prolonger_essai_30j")
+    date_hierarchy = "created_at"
 
     @admin.display(description="Responsable", ordering="name")
     def responsable_link(self, tenant):
