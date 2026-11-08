@@ -5,11 +5,13 @@ from apps.grades.views import (
     BulletinConfigView,
     BulletinViewSet,
     EvaluationViewSet,
+    ExamPaperViewSet,
 )
 
 router = DefaultRouter()
 router.register("bulletins", BulletinViewSet, basename="bulletin")
 router.register("evaluations", EvaluationViewSet, basename="evaluation")
+router.register("exam-papers", ExamPaperViewSet, basename="exam-paper")
 
 urlpatterns = [
     path("bulletins/config", BulletinConfigView.as_view()),

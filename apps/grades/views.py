@@ -6,9 +6,14 @@ from rest_framework.views import APIView
 
 from apps.core.permissions import HasRole
 from apps.documents.services import PdfUnavailableError, render_pdf
-from apps.grades.models import BulletinConfig, Evaluation, Grade
-from apps.grades.serializers import BulletinConfigSerializer, EvaluationSerializer
+from apps.grades.models import BulletinConfig, Evaluation, ExamPaper, Grade
+from apps.grades.serializers import (
+    BulletinConfigSerializer,
+    EvaluationSerializer,
+    ExamPaperSerializer,
+)
 from apps.students.models import Student
+from apps.teachers.models import Teacher
 
 BULLETIN_CONFIG_ROLES = ("SUPER_ADMIN_SOMA", "ADMIN_ETABLISSEMENT", "PROVISEUR", "CENSEUR")
 BULLETIN_PRINT_ROLES = (
@@ -18,6 +23,56 @@ BULLETIN_PRINT_ROLES = (
     "CENSEUR",
     "SECRETAIRE",
 )
+
+
+PAPER_SUBMIT_ROLES = ("SUPER_ADMIN_SOMA", "ADMIN_ETABLISSEMENT", "ENSEIGNANT", "INSTITUTEUR")
+PAPER_REVIEW_ROLES = ("SUPER_ADMIN_SOMA", "ADMIN_ETABLISSEMENT", "PROVISEUR", "DIRECTEUR_PRIMAIRE", "CENSEUR")
+
+
+@extend_schema(tags=["grades"])
+class ExamPaperViewSet(viewsets.ModelViewSet):
+    """Épreuves harmonisées : POST par l'enseignant, visa par la hiérarchie."""
+
+    serializer_class = ExamPaperSerializer
+    http_method_names = ["get", "post", "patch"]
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [HasRole.with_roles(*PAPER_SUBMIT_ROLES)()]
+        if self.action == "review":
+            return [HasRole.with_roles(*PAPER_REVIEW_ROLES)()]
+        return super().get_permissions()
+
+    def get_queryset(self):
+        qs = ExamPaper.objects.select_related("teacher", "classroom")
+        if self.request.user.role in ("ENSEIGNANT", "INSTITUTEUR"):
+            teacher = Teacher.objects.filter(user=self.request.user).first()
+            qs = qs.filter(teacher=teacher) if teacher else qs.none()
+        return qs.order_by("-created_at")
+
+    def perform_create(self, serializer):
+        teacher = Teacher.objects.filter(user=self.request.user).first()
+        if self.request.user.role in ("ENSEIGNANT", "INSTITUTEUR") and teacher is None:
+            from rest_framework.exceptions import ValidationError
+
+            raise ValidationError({"teacher": "Aucune fiche enseignant liée à ce compte."})
+        serializer.save(teacher=teacher or serializer.validated_data.get("teacher"))
+
+    @action(detail=True, methods=["patch"], url_path="review")
+    def review(self, request, pk=None):
+        """PATCH /exam-papers/{id}/review — visa : visa_approved | visa_refused."""
+        paper = self.get_object()
+        decision = request.data.get("status")
+        if decision not in ("visa_approved", "visa_refused"):
+            return Response(
+                {"message": "Décision attendue : visa_approved ou visa_refused.", "code": "invalid"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        paper.status = decision
+        paper.review_note = request.data.get("review_note", "")
+        paper.reviewed_by = request.user
+        paper.save(update_fields=["status", "review_note", "reviewed_by"])
+        return Response(ExamPaperSerializer(paper).data)
 
 
 @extend_schema(tags=["bulletins"])
