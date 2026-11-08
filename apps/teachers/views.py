@@ -84,6 +84,18 @@ class TeacherViewSet(viewsets.ModelViewSet):
         slots = TimetableSlot.objects.filter(teacher=self.get_object())
         return Response(TimetableSlotSerializer(slots, many=True).data)
 
+    @action(detail=False, methods=["get"], url_path="me/timetable")
+    def my_timetable(self, request):
+        """GET /teachers/me/timetable — l'emploi du temps de l'enseignant connecté."""
+        teacher = Teacher.objects.filter(user=request.user).first()
+        if teacher is None:
+            return Response(
+                {"message": "Aucune fiche enseignant liée à ce compte.", "code": "no_teacher"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        slots = TimetableSlot.objects.filter(teacher=teacher)
+        return Response(TimetableSlotSerializer(slots, many=True).data)
+
     @action(detail=True, methods=["get"], url_path="evaluations")
     def evaluations(self, request, pk=None):
         evals = Evaluation.objects.filter(teacher=self.get_object()).order_by("-date")

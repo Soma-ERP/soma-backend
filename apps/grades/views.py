@@ -11,6 +11,7 @@ from apps.grades.serializers import (
     BulletinConfigSerializer,
     EvaluationSerializer,
     ExamPaperSerializer,
+    GradeSerializer,
 )
 from apps.students.models import Student
 from apps.teachers.models import Teacher
@@ -73,6 +74,50 @@ class ExamPaperViewSet(viewsets.ModelViewSet):
         paper.reviewed_by = request.user
         paper.save(update_fields=["status", "review_note", "reviewed_by"])
         return Response(ExamPaperSerializer(paper).data)
+
+
+@extend_schema(tags=["grades"])
+class GradeViewSet(viewsets.ModelViewSet):
+    """Notes — saisie en période ouverte ; toute modification exige une raison (audit)."""
+
+    serializer_class = GradeSerializer
+    http_method_names = ["get", "patch"]
+
+    def get_queryset(self):
+        return Grade.objects.select_related("evaluation", "student").order_by("student__name")
+
+    def partial_update(self, request, *args, **kwargs):
+        grade = self.get_object()
+        evaluation = grade.evaluation
+        if evaluation.grades_locked or grade.published_at:
+            return Response(
+                {
+                    "message": "Période clôturée : cette note est publiée/verrouillée.",
+                    "code": "period_closed",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        if evaluation.status == "validated":
+            return Response(
+                {
+                    "message": "Évaluation déjà validée — demandez au censeur de rouvrir.",
+                    "code": "evaluation_validated",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        reason = str(request.data.get("reason", "")).strip()
+        if "score" in request.data and not reason:
+            return Response(
+                {
+                    "message": "La modification d'une note exige une justification.",
+                    "code": "reason_required",
+                    "fieldErrors": {"reason": "Motif obligatoire."},
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        grade.change_reason = reason
+        grade.save(update_fields=["change_reason"])
+        return super().partial_update(request, *args, **kwargs)
 
 
 @extend_schema(tags=["bulletins"])

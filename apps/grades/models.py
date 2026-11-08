@@ -1,5 +1,6 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 from apps.core.models import TenantScopedModel
 
@@ -47,6 +48,12 @@ class Grade(TenantScopedModel):
     )
     created_by = models.ForeignKey("accounts.User", on_delete=models.SET_NULL, null=True)
     published_at = models.DateTimeField(null=True, blank=True)
+    change_reason = models.CharField(
+        max_length=300,
+        blank=True,
+        help_text="Justification obligatoire à chaque modification de la note.",
+    )
+    history = HistoricalRecords()
 
     class Meta:
         constraints = [
