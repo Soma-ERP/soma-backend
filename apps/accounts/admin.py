@@ -3,10 +3,15 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from apps.accounts.models import Device, Invite, PasswordResetToken, User
 
+# Gouvernance : l'équipe SOMA gère uniquement les responsables d'établissement
+# (ses clients). Les sous-comptes (secrétaire, censeur, enseignant…) sont
+# créés et administrés par le responsable — visibles ici en lecture seule.
+MANAGED_BY_SOMA = ("SUPER_ADMIN_SOMA", "ADMIN_ETABLISSEMENT")
+
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    ordering = ("email",)
+    ordering = ("tenant", "role", "email")
     list_display = (
         "email",
         "first_name",
@@ -59,15 +64,43 @@ class UserAdmin(BaseUserAdmin):
     def ville(self, obj):
         return obj.tenant.city if obj.tenant_id else "—"
 
-    @admin.action(description="Débloquer les comptes (échecs de connexion)")
-    def debloquer(self, request, queryset):
-        updated = queryset.update(failed_login_attempts=0, locked_until=None)
-        self.message_user(request, f"{updated} compte(s) débloqué(s).")
+    def _managed(self, queryset):
+        """Comptes gérés par SOMA : responsables d'établissement uniquement."""
+        return queryset.filter(role__in=MANAGED_BY_SOMA)
 
-    @admin.action(description="Désactiver les comptes sélectionnés")
+    def has_change_permission(self, request, obj=None):
+        if (
+            obj is not None
+            and obj.pk != request.user.pk
+            and obj.role not in MANAGED_BY_SOMA
+        ):
+            return False
+        return super().has_change_permission(request, obj)
+
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        if db_field.name == "role":
+            kwargs["choices"] = [
+                choice for choice in db_field.choices if choice[0] in MANAGED_BY_SOMA
+            ]
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
+
+    @admin.action(description="Débloquer les responsables (échecs de connexion)")
+    def debloquer(self, request, queryset):
+        updated = self._managed(queryset).update(
+            failed_login_attempts=0, locked_until=None
+        )
+        self.message_user(
+            request,
+            f"{updated} responsable(s) débloqué(s) — les sous-comptes relèvent de leur établissement.",
+        )
+
+    @admin.action(description="Désactiver les responsables sélectionnés")
     def desactiver(self, request, queryset):
-        updated = queryset.update(status="suspended")
-        self.message_user(request, f"{updated} compte(s) désactivé(s).")
+        updated = self._managed(queryset).update(status="suspended")
+        self.message_user(
+            request,
+            f"{updated} responsable(s) désactivé(s) — les sous-comptes relèvent de leur établissement.",
+        )
 
 
 @admin.register(Invite)
