@@ -93,6 +93,17 @@ class TenantViewSet(viewsets.ModelViewSet):
                 return self.get_paginated_response(UserSerializer(page, many=True).data)
             return Response(UserSerializer(qs, many=True).data)
 
+        # Gouvernance : SOMA ne crée que les responsables (via POST /tenants).
+        # Les sous-comptes appartiennent au responsable de l'établissement.
+        if request.user.role == "SUPER_ADMIN_SOMA":
+            return Response(
+                {
+                    "message": "Les sous-comptes sont créés par le responsable de l'établissement.",
+                    "code": "sub_accounts_not_managed",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         serializer = AdminCreateUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

@@ -250,10 +250,28 @@ class TeacherMeViewSet(viewsets.GenericViewSet):
                 status=status.HTTP_423_LOCKED,
             )
 
+        existing = Grade.objects.filter(
+            evaluation=evaluation, student_id=data["student_id"]
+        ).first()
+        reason = str(request.data.get("reason", "")).strip()
+        if existing and existing.score != data["score"] and not reason:
+            return Response(
+                {
+                    "message": "La modification d'une note exige une justification.",
+                    "code": "reason_required",
+                    "fieldErrors": {"reason": "Motif obligatoire."},
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         grade, created = Grade.objects.update_or_create(
             evaluation=evaluation,
             student_id=data["student_id"],
-            defaults={"score": data["score"], "created_by": request.user},
+            defaults={
+                "score": data["score"],
+                "created_by": request.user,
+                "change_reason": reason or (existing.change_reason if existing else ""),
+            },
         )
         return Response(
             GradeSerializer(grade).data,
