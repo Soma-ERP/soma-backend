@@ -3,15 +3,21 @@ import uuid
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
-from rest_framework import status, viewsets
+from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
 from apps.core.permissions import HasRole
+from apps.tenants.models import Tenant
 from apps.documents.services import PdfUnavailableError, render_pdf
-from apps.students.models import Student
-from apps.students.serializers import EntryTicketSerializer, StudentSerializer
+from apps.students.models import AdmissionRequest, Student
+from apps.students.serializers import (
+    AdmissionRequestSerializer,
+    EntryTicketSerializer,
+    PublicAdmissionSerializer,
+    StudentSerializer,
+)
 
 DOC_ROLES = (
     "SUPER_ADMIN_SOMA",
@@ -97,3 +103,37 @@ class StudentViewSet(viewsets.ModelViewSet):
             },
             f"billet-entree-{student.matricule}.pdf",
         )
+
+
+@extend_schema(tags=["students"], request=PublicAdmissionSerializer)
+class PublicAdmissionView(APIView):
+    """POST /public/{tenant_id}/admissions — candidature depuis le site web (sans auth)."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def post(self, request, tenant_id):
+        tenant = Tenant.objects.filter(pk=tenant_id, status="active").first()
+        if tenant is None:
+            return Response(
+                {"message": "Établissement introuvable.", "code": "tenant_not_found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        serializer = PublicAdmissionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(tenant=tenant)
+        return Response(
+            {"message": "Votre demande a bien été transmise à l'établissement."},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+@extend_schema(tags=["students"])
+class AdmissionRequestViewSet(viewsets.ReadOnlyModelViewSet):
+    """GET /admissions — demandes d'inscription à traiter (admin/secrétariat)."""
+
+    serializer_class = AdmissionRequestSerializer
+    permission_classes = [HasRole.with_roles("ADMIN_ETABLISSEMENT", "SECRETAIRE")]
+
+    def get_queryset(self):
+        return AdmissionRequest.objects.select_related("tenant")

@@ -82,3 +82,30 @@ class Student(TenantScopedModel):
         if self.tuition_paid >= self.tuition_total:
             return "soldé"
         return "partiel" if self.tuition_paid > 0 else "insolvable"
+
+
+class AdmissionRequest(TenantScopedModel):
+    """Demande d'inscription publique (site web de l'établissement → sans auth)."""
+
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+
+    name = models.CharField(max_length=120)
+    gender = models.CharField(max_length=1, choices=(("M", "Garçon"), ("F", "Fille")), blank=True)
+    dob = models.DateField(null=True, blank=True)
+    desired_class = models.CharField(max_length=60, blank=True)
+    parent_name = models.CharField(max_length=120, blank=True)
+    parent_phone = models.CharField(max_length=30)
+    message = models.TextField(blank=True)
+    status = models.CharField(
+        max_length=10,
+        choices=((PENDING, "En attente"), (ACCEPTED, "Acceptée"), (REJECTED, "Rejetée")),
+        default=PENDING,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.desired_class or '?'})"

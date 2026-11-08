@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.students.models import Student
+from apps.students.models import AdmissionRequest, Student
 
 
 class StudentSerializer(serializers.ModelSerializer):
@@ -54,3 +54,19 @@ class EntryTicketSerializer(serializers.Serializer):
 
     date = serializers.DateField(required=False)
     motif = serializers.CharField(required=False, allow_blank=True)
+
+
+class PublicAdmissionSerializer(serializers.ModelSerializer):
+    """Formulaire public — aucune donnée sensible en retour."""
+
+    class Meta:
+        model = AdmissionRequest
+        fields = ["name", "gender", "dob", "desired_class", "parent_name", "parent_phone", "message"]
+        extra_kwargs = {"parent_phone": {"required": True}}
+
+
+class AdmissionRequestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AdmissionRequest
+        fields = "__all__"
+        read_only_fields = ["id", "tenant", "created_at", "updated_at"]
