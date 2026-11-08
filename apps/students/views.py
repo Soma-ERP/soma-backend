@@ -138,7 +138,7 @@ class PublicAdmissionView(APIView):
     authentication_classes = []
 
     def post(self, request, tenant_id):
-        tenant = Tenant.objects.filter(pk=tenant_id, status="active").first()
+        tenant = Tenant.objects.filter(pk=tenant_id, is_active=True).first()
         if tenant is None:
             return Response(
                 {"message": "Établissement introuvable.", "code": "tenant_not_found"},
