@@ -53,6 +53,7 @@ if [ "${SEED_DEMO:-true}" = "true" ]; then
   echo "[entrypoint] peuplement des données de démo…"
   python manage.py seed_demo || echo "[entrypoint] seed_demo ignoré (erreur non bloquante)"
   python manage.py seed_demo_multi || echo "[entrypoint] seed_demo_multi ignoré (erreur non bloquante)"
+  python manage.py seed_demo_business || echo "[entrypoint] seed_demo_business ignoré (erreur non bloquante)"
 fi
 
 echo "[entrypoint] démarrage gunicorn sur :${PORT:-8000}…"

@@ -7,6 +7,7 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.core.permissions import HasRole
 from apps.tenants.models import Tenant
@@ -129,11 +130,12 @@ class PublicAdmissionView(APIView):
 
 
 @extend_schema(tags=["students"])
-class AdmissionRequestViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /admissions — demandes d'inscription à traiter (admin/secrétariat)."""
+class AdmissionRequestViewSet(viewsets.ModelViewSet):
+    """GET/PATCH /admissions — demandes d'inscription à traiter (admin/secrétariat)."""
 
     serializer_class = AdmissionRequestSerializer
     permission_classes = [HasRole.with_roles("ADMIN_ETABLISSEMENT", "SECRETAIRE")]
+    http_method_names = ["get", "patch", "head", "options"]
 
     def get_queryset(self):
         return AdmissionRequest.objects.select_related("tenant")
