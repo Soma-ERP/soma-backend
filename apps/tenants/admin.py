@@ -19,6 +19,7 @@ class TenantAdmin(admin.ModelAdmin):
         "name",
         "type",
         "language_section",
+        "filiere",
         "responsable_link",
         "sub_accounts_count",
         "plan",
@@ -26,7 +27,7 @@ class TenantAdmin(admin.ModelAdmin):
         "is_active",
         "trial_ends_at",
     )
-    list_filter = ("type", "language_section", "plan", "subscription_status", "is_active")
+    list_filter = ("type", "language_section", "filiere", "plan", "subscription_status", "is_active")
     search_fields = ("name", "display_name", "email")
     inlines = [TenantModuleInline]
     actions = ("suspendre", "reactiver", "prolonger_essai_30j")

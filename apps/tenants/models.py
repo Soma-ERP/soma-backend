@@ -27,6 +27,14 @@ class Plan(models.TextChoices):
     ENTERPRISE = "enterprise", "Enterprise"
 
 
+class Filiere(models.TextChoices):
+    """Filière d'enseignement — indépendante des cycles couverts (type)."""
+
+    GENERAL = "general", "Enseignement général"
+    TECHNIQUE = "technique", "Enseignement technique"
+    PROFESSIONNEL = "professionnel", "Enseignement professionnel"
+
+
 class SubscriptionStatus(models.TextChoices):
     TRIAL = "trial", "Essai"
     ACTIVE = "active", "Actif"
@@ -58,6 +66,9 @@ class Tenant(TimeStampedModel):
     locale = models.CharField(max_length=5, default="fr")
     language_section = models.CharField(
         max_length=15, choices=LanguageSection.choices, default=LanguageSection.FRANCOPHONE
+    )
+    filiere = models.CharField(
+        max_length=15, choices=Filiere.choices, default=Filiere.GENERAL
     )
     country = models.CharField(max_length=2, default="CM")
     currency = models.CharField(max_length=3, default="XAF")
