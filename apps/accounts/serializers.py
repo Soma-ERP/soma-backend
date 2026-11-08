@@ -12,6 +12,7 @@ class UserSerializer(serializers.ModelSerializer):
     tenant_language_section = serializers.SerializerMethodField()
     has_pin = serializers.BooleanField(read_only=True)
     idle_lock_minutes = serializers.SerializerMethodField()
+    pending_invite_id = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -31,9 +32,14 @@ class UserSerializer(serializers.ModelSerializer):
             "must_change_password",
             "has_pin",
             "idle_lock_minutes",
+            "pending_invite_id",
             "date_joined",
         ]
         read_only_fields = fields
+
+    def get_pending_invite_id(self, obj):
+        invite = obj.invites.filter(status="pending").first()
+        return str(invite.id) if invite else None
 
     def get_name(self, obj):
         return obj.get_full_name() or obj.email

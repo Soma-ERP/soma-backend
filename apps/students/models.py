@@ -37,6 +37,7 @@ class Student(TenantScopedModel):
 
     parent_name = models.CharField(max_length=200)
     parent_phone = models.CharField(max_length=20)
+    parent_email = models.EmailField(blank=True)
     # Compte parent rattaché (app mobile) — nullable tant qu'il n'existe pas
     parent_user = models.ForeignKey(
         "accounts.User",

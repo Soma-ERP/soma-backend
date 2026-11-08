@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
@@ -55,6 +56,29 @@ class StudentViewSet(viewsets.ModelViewSet):
         if self.action in ("card", "certificate", "entry_ticket"):
             return [HasRole.with_roles(*DOC_ROLES)()]
         return super().get_permissions()
+
+    def perform_create(self, serializer):
+        student = serializer.save()
+        if student.parent_email:
+            self._notify_parent(student)
+
+    def _notify_parent(self, student):
+        """Mail de confirmation d'inscription + lien app mobile (env PARENT_APP_URL)."""
+        from apps.core.emails import send_html_mail
+
+        tenant = student.tenant
+        send_html_mail(
+            subject=f"Inscription de {student.name} — {tenant}",
+            template="parent_welcome",
+            context={
+                "tenant_name": str(tenant),
+                "parent_name": student.parent_name,
+                "student_name": student.name,
+                "class_name": student.class_name,
+                "app_url": getattr(settings, "PARENT_APP_URL", ""),
+            },
+            recipient_list=[student.parent_email],
+        )
 
     def _pdf_or_503(self, template, context, filename):
         try:

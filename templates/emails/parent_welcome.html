@@ -1,0 +1,29 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<p>Bonjour <strong>{{ parent_name }}</strong>,</p>
+<p>Nous confirmons l'inscription de <strong>{{ student_name }}</strong>
+{% if class_name %}en classe de <strong>{{ class_name }}</strong>{% endif %}
+au sein de <strong>{{ tenant_name }}</strong>.</p>
+<p>Suivez sa scolarité en temps réel — présences, notes, bulletins et
+messages de l'établissement — depuis l'application mobile SOMA Parents :</p>
+{% if app_url %}
+<p style="margin:28px 0;text-align:center;">
+  <a href="{{ app_url }}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;">
+    Télécharger l'application
+  </a>
+</p>
+<p style="font-size:13px;color:#64748b;">
+  Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+  <span style="word-break:break-all;">{{ app_url }}</span>
+</p>
+{% else %}
+<p style="font-size:13px;color:#64748b;">
+  L'établissement vous communiquera prochainement le lien de téléchargement
+  de l'application mobile SOMA Parents.
+</p>
+{% endif %}
+<p style="font-size:13px;color:#64748b;">
+  Connectez-vous avec ce numéro de téléphone pour retrouver automatiquement
+  votre espace et vos enfants.
+</p>
+{% endblock %}

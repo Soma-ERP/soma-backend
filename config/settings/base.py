@@ -129,6 +129,9 @@ FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:4200")
 # --- Email ---
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@soma.education")
+
+# Lien Play Store / app mobile parent envoyé dans le mail d'inscription.
+PARENT_APP_URL = env("PARENT_APP_URL", default="")
 EMAIL_HOST = env("EMAIL_HOST", default="")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)

@@ -24,6 +24,7 @@ class StudentSerializer(serializers.ModelSerializer):
             "status",
             "parent_name",
             "parent_phone",
+            "parent_email",
             "parent_user",
             "tuition_total",
             "tuition_paid",
