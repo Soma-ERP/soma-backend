@@ -2,9 +2,8 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
-from django.utils import timezone
-
 from django.conf import settings as django_settings
+from django.utils import timezone
 
 from apps.accounts.models import Invite, PasswordResetToken
 from apps.core.emails import send_html_mail

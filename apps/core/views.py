@@ -17,8 +17,8 @@ class DashboardStatsView(APIView):
     """
 
     def get(self, request):
-        from apps.accounts.models import User
         from apps.academics.models import Classroom, Subject
+        from apps.accounts.models import User
         from apps.attendance.models import AttendanceRecord, RollCall
         from apps.discipline.models import DisciplineSanction
         from apps.finance.models import PaymentReceipt

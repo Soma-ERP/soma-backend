@@ -31,6 +31,7 @@ class TenantUserInline(admin.TabularInline):
 class TenantAdmin(admin.ModelAdmin):
     list_display = (
         "name",
+        "country",
         "type",
         "language_section",
         "filiere",
@@ -41,8 +42,16 @@ class TenantAdmin(admin.ModelAdmin):
         "is_active",
         "trial_ends_at",
     )
-    list_filter = ("type", "language_section", "filiere", "plan", "subscription_status", "is_active")
-    search_fields = ("name", "display_name", "email")
+    list_filter = (
+        "country",
+        "type",
+        "language_section",
+        "filiere",
+        "plan",
+        "subscription_status",
+        "is_active",
+    )
+    search_fields = ("name", "display_name", "email", "city")
     inlines = [TenantModuleInline, TenantUserInline]
     actions = ("suspendre", "reactiver", "prolonger_essai_30j")
     date_hierarchy = "created_at"

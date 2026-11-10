@@ -4,13 +4,13 @@ paiements, santé, évaluations, bibliothèque, notifications) pour chaque
 ignore un établissement qui a déjà des reçus de paiement."""
 
 import random
-from datetime import timedelta, time
+from datetime import time, timedelta
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from apps.accounts.models import User
 from apps.academics.models import AcademicYear, Classroom, Subject
+from apps.accounts.models import User
 from apps.attendance.models import AttendanceRecord, RollCall
 from apps.discipline.models import DisciplineSanction
 from apps.finance.models import FeeInstallment, PaymentReceipt
@@ -70,7 +70,7 @@ class Command(BaseCommand):
         caissier = User.objects.filter(tenant=tenant, role="CAISSIER").first()
         admin = User.objects.filter(tenant=tenant, role="ADMIN_ETABLISSEMENT").first()
         if not students or not year or not teacher:
-            self.stdout.write(f"    données de base insuffisantes, ignoré.")
+            self.stdout.write("    données de base insuffisantes, ignoré.")
             return
 
         # --- Présences : appel du jour + appels passés ---

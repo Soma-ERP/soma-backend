@@ -1,4 +1,5 @@
 from .base import *  # noqa: F401,F403
+from .base import env  # noqa: E402 — explicite pour le linter
 
 # MySQL via PyMySQL quand DATABASE_URL=mysql:// (PythonAnywhere offre MySQL)
 if env("DATABASE_URL", default="").startswith("mysql"):

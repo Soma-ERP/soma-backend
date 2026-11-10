@@ -11,8 +11,8 @@ from django.utils import timezone
 
 from apps.academics.models import AcademicYear, Classroom, Cycle, Subject
 from apps.accounts.models import User
-from apps.core.context import set_current_tenant
 from apps.attendance.models import AttendanceRecord, RollCall
+from apps.core.context import set_current_tenant
 from apps.discipline.models import DisciplineSanction
 from apps.finance.models import PaymentReceipt
 from apps.grades.models import Evaluation, Grade
@@ -137,7 +137,7 @@ class Command(BaseCommand):
             teacher=prof, term="T1", academic_year=year,
             defaults={"date": date(2025, 10, 20), "status": "validated"},
         )
-        for s, note in zip(eleves, [14.5, 9, 17, 11]):
+        for s, note in zip(eleves, [14.5, 9, 17, 11], strict=False):
             Grade.objects.get_or_create(
                 tenant=tenant, evaluation=ev, student=s,
                 defaults={"score": note, "created_by": users["ENSEIGNANT"],
@@ -145,7 +145,7 @@ class Command(BaseCommand):
             )
 
         if not PaymentReceipt.all_objects.filter(tenant=tenant).exists():
-            for s, amount in zip(eleves, [150000, 100000, 150000, 50000]):
+            for s, amount in zip(eleves, [150000, 100000, 150000, 50000], strict=False):
                 PaymentReceipt.objects.create(
                     tenant=tenant, student=s, amount=amount, date=date(2025, 10, 5),
                     payment_method="Orange Money", installment="Tranche 1",
@@ -165,7 +165,7 @@ class Command(BaseCommand):
                 subject="Mathématiques", date=date(2026, 10, 30), time_slot="07:30-09:30",
                 duration_hours=2, registered_by=users["ENSEIGNANT"],
             )
-            for s, st in zip(eleves, ["present", "absent", "retard", "present"]):
+            for s, st in zip(eleves, ["present", "absent", "retard", "present"], strict=False):
                 AttendanceRecord.objects.create(
                     tenant=tenant, roll_call=rc, student=s, status=st,
                     hours_count=2 if st == "absent" else 0,

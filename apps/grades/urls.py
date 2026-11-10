@@ -5,8 +5,8 @@ from apps.grades.views import (
     BulletinConfigView,
     BulletinViewSet,
     EvaluationViewSet,
-    GradeViewSet,
     ExamPaperViewSet,
+    GradeViewSet,
 )
 
 router = DefaultRouter()

@@ -11,7 +11,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.permissions import HasRole
-from apps.tenants.models import Tenant
 from apps.documents.services import PdfUnavailableError, render_pdf
 from apps.students.models import AdmissionRequest, Student
 from apps.students.serializers import (
@@ -20,6 +19,7 @@ from apps.students.serializers import (
     PublicAdmissionSerializer,
     StudentSerializer,
 )
+from apps.tenants.models import Tenant
 
 DOC_ROLES = (
     "SUPER_ADMIN_SOMA",
