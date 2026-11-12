@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from apps.sync.models import (
+    DeviceSyncAlert,
     DeviceSyncState,
     NumberRange,
     PushReceipt,
@@ -18,6 +19,19 @@ class SyncChangeLogAdmin(admin.ModelAdmin):
 @admin.register(DeviceSyncState)
 class DeviceSyncStateAdmin(admin.ModelAdmin):
     list_display = ("device", "watermark", "last_pull_at", "last_push_at")
+
+
+@admin.register(DeviceSyncAlert)
+class DeviceSyncAlertAdmin(admin.ModelAdmin):
+    """Journal des alertes « poste non synchronisé » — lecture seule."""
+
+    list_display = ("device", "tenant", "alert_key", "last_seen_ref", "sent_at")
+    list_filter = ("alert_key", "tenant")
+    search_fields = ("device__device_name", "tenant__name")
+    readonly_fields = ("device", "tenant", "alert_key", "last_seen_ref", "sent_at")
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(PushReceipt)

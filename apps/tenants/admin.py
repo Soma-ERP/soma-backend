@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from apps.accounts.models import User
-from apps.tenants.models import Tenant, TenantModule
+from apps.tenants.models import SubscriptionReminder, Tenant, TenantModule
 
 
 class TenantModuleInline(admin.TabularInline):
@@ -39,6 +39,8 @@ class TenantAdmin(admin.ModelAdmin):
         "sub_accounts_count",
         "plan",
         "subscription_status",
+        "subscription_ends_at",
+        "activated_at",
         "is_active",
         "trial_ends_at",
     )
@@ -53,7 +55,7 @@ class TenantAdmin(admin.ModelAdmin):
     )
     search_fields = ("name", "display_name", "email", "city")
     inlines = [TenantModuleInline, TenantUserInline]
-    actions = ("suspendre", "reactiver", "prolonger_essai_30j")
+    actions = ("suspendre", "reactiver", "prolonger_essai_30j", "renouveler_1an")
     date_hierarchy = "created_at"
 
     @admin.display(description="Responsable", ordering="name")
@@ -93,6 +95,41 @@ class TenantAdmin(admin.ModelAdmin):
             tenant.trial_ends_at = max(base, timezone.now()) + timedelta(days=30)
             tenant.save(update_fields=["trial_ends_at"])
         self.message_user(request, f"{queryset.count()} essai(s) prolongé(s) de 30 jours.")
+
+    @admin.action(description="Renouveler l'abonnement (+1 an)")
+    def renouveler_1an(self, request, queryset):
+        """Prolonge depuis la fin actuelle (ou maintenant si déjà expiré)
+        — jamais de jour perdu. Remet le statut à « active »."""
+        for tenant in queryset:
+            base = max(tenant.subscription_ends_at or timezone.now(), timezone.now())
+            tenant.subscription_ends_at = base + timedelta(days=365)
+            tenant.subscription_started_at = timezone.now()
+            tenant.subscription_status = "active"
+            tenant.save(
+                update_fields=[
+                    "subscription_ends_at",
+                    "subscription_started_at",
+                    "subscription_status",
+                ]
+            )
+        self.message_user(request, f"{queryset.count()} abonnement(s) renouvelé(s) 1 an.")
+
+
+@admin.register(SubscriptionReminder)
+class SubscriptionReminderAdmin(admin.ModelAdmin):
+    """Journal d'audit des rappels envoyés — lecture seule."""
+
+    list_display = ("tenant", "threshold_days", "ends_at", "sent_to", "created_at")
+    list_filter = ("threshold_days", "tenant")
+    search_fields = ("tenant__name", "sent_to")
+    date_hierarchy = "created_at"
+    readonly_fields = ("tenant", "threshold_days", "ends_at", "sent_to", "created_at")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(TenantModule)

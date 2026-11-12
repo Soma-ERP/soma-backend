@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from apps.accounts.models import Device, Invite, PasswordResetToken, User
+from apps.accounts.models import Device, Invite, OtpCode, PasswordResetToken, User
 
 # Gouvernance : l'équipe SOMA gère uniquement les responsables d'établissement
 # (ses clients). Les sous-comptes (secrétaire, censeur, enseignant…) sont
@@ -120,11 +120,40 @@ class InviteAdmin(admin.ModelAdmin):
 
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
-    list_display = ("device_name", "user", "platform", "last_seen_at", "revoked_at")
-    list_filter = ("platform",)
+    list_display = ("device_name", "user", "tenant_display", "platform", "last_seen_at", "revoked_at")
+    list_filter = ("platform", "revoked_at")
+    search_fields = ("device_name", "device_id", "user__email", "user__tenant__name")
+    actions = ("revoquer",)
+    readonly_fields = ("device_id",)
+
+    @admin.display(description="Établissement")
+    def tenant_display(self, obj):
+        return obj.user.tenant
+
+    @admin.action(description="Révoquer les postes sélectionnés")
+    def revoquer(self, request, queryset):
+        from django.utils import timezone
+
+        updated = queryset.filter(revoked_at__isnull=True).update(
+            revoked_at=timezone.now()
+        )
+        self.message_user(request, f"{updated} poste(s) révoqué(s).")
 
 
 @admin.register(PasswordResetToken)
 class PasswordResetTokenAdmin(admin.ModelAdmin):
     list_display = ("user", "channel", "expires_at", "used_at")
     readonly_fields = ("token", "otp")
+
+
+@admin.register(OtpCode)
+class OtpCodeAdmin(admin.ModelAdmin):
+    """Audit des codes OTP — lecture seule (les codes restent hashés)."""
+
+    list_display = ("phone", "purpose", "attempts", "consumed_at", "expires_at", "created_at")
+    list_filter = ("purpose",)
+    search_fields = ("phone",)
+    readonly_fields = ("phone", "purpose", "code_hash", "attempts", "consumed_at", "expires_at")
+
+    def has_add_permission(self, request, obj=None):
+        return False
