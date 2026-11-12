@@ -46,6 +46,11 @@ class Command(BaseCommand):
             email="admin@soma.education",
             defaults={"role": "SUPER_ADMIN_SOMA", "is_staff": True, "is_superuser": True},
         )
+        # Répare les droits si le compte existait déjà (créé hors seed).
+        sa.role = "SUPER_ADMIN_SOMA"
+        sa.is_staff = True
+        sa.is_superuser = True
+        sa.is_active = True
         sa.set_password(PASSWORD)
         sa.save()
 
