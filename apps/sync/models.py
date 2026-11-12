@@ -68,6 +68,29 @@ class DeviceSyncState(TenantScopedModel):
         constraints = [models.UniqueConstraint(fields=["device"], name="uniq_device_state")]
 
 
+class DeviceSyncAlert(TenantScopedModel):
+    """Trace des alertes « poste non synchronisé » — idempotence par
+    (device, alert_key, dernier contact). Si le poste re-synchronise puis
+    redevient inactif, les alertes repartent (nouveau last_seen_ref).
+
+    alert_key : "5", "10", "15", "20" (seuils) ou "critical-YYYY-MM-DD"
+    (zone critique = fenêtre hors-ligne presque épuisée, 1/jour).
+    """
+
+    device = models.ForeignKey("accounts.Device", on_delete=models.CASCADE)
+    alert_key = models.CharField(max_length=20)
+    last_seen_ref = models.DateTimeField()
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["device", "alert_key", "last_seen_ref"],
+                name="uniq_sync_alert_streak",
+            )
+        ]
+
+
 class PushReceipt(TenantScopedModel):
     """Accusé d'une écriture poussée — idempotence par (device, seq).
 

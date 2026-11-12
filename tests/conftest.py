@@ -12,16 +12,20 @@ def api_client():
 
 @pytest.fixture
 def tenant(db):
-    return Tenant.objects.create(
+    t = Tenant.objects.create(
         name="Lycée de Nkol-Eton",
         type="secondaire",
         plan="trial",
     )
+    t.provision_default_modules()
+    return t
 
 
 @pytest.fixture
 def other_tenant(db):
-    return Tenant.objects.create(name="Collège Bilingue", type="secondaire")
+    t = Tenant.objects.create(name="Collège Bilingue", type="secondaire")
+    t.provision_default_modules()
+    return t
 
 
 @pytest.fixture

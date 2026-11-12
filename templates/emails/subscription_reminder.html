@@ -1,0 +1,47 @@
+{% extends "emails/base.html" %}
+{% block content %}
+{% if lang == "en" or lang == "bi" %}
+<h2 style="margin:0 0 8px;font-size:20px;color:#1e3a8a;">
+  Your SOMA subscription expires soon
+</h2>
+<p>
+  {% if is_trial %}The <strong>trial period</strong> of <strong>{{ tenant_name }}</strong>{% else %}The SOMA subscription of <strong>{{ tenant_name }}</strong>{% endif %}
+  ends in <strong>{{ days_left }} day(s)</strong> — on
+  <strong>{{ ends_at|date:"d/m/Y" }}</strong>.
+</p>
+<p>
+  To keep your data and avoid service interruption, contact your SOMA
+  representative to renew now.
+</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:18px 0;background:#fff7ed;border:1px solid #fdba74;border-radius:12px;">
+  <tr><td style="padding:14px 22px;font-size:13px;color:#9a3412;">
+    After the deadline, a <strong>15-day grace period</strong> applies —
+    then the access to SOMA is suspended for the whole school.
+  </td></tr>
+</table>
+{% if lang == "bi" %}<hr style="border:none;border-top:1px solid #e2e8f0;margin:26px 0;">{% endif %}
+{% endif %}
+
+{% if lang == "fr" or lang == "bi" %}
+<h2 style="margin:0 0 8px;font-size:20px;color:#1e3a8a;">
+  Votre abonnement SOMA arrive à échéance
+</h2>
+<p>
+  {% if is_trial %}La <strong>période d'essai</strong> de <strong>{{ tenant_name }}</strong>{% else %}L'abonnement SOMA de <strong>{{ tenant_name }}</strong>{% endif %}
+  se termine dans <strong>{{ days_left }} jour(s)</strong> — le
+  <strong>{{ ends_at|date:"d/m/Y" }}</strong>.
+</p>
+<p>
+  Pour conserver vos données et éviter toute interruption, contactez
+  votre interlocuteur SOMA afin de renouveler dès maintenant.
+</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:18px 0;background:#fff7ed;border:1px solid #fdba74;border-radius:12px;">
+  <tr><td style="padding:14px 22px;font-size:13px;color:#9a3412;">
+    Passée l'échéance, une <strong>période de grâce de 15 jours</strong>
+    s'applique — puis l'accès à SOMA est suspendu pour tout l'établissement.
+  </td></tr>
+</table>
+{% endif %}
+{% endblock %}

@@ -172,6 +172,64 @@
                 }
             }
         },
+        "/api/v1/academic-years/{id}/promote/": {
+            "post": {
+                "operationId": "v1_academic_years_promote_create",
+                "description": "POST /academic-years/{id}/promote — preview puis publication.\n\ndryRun=True  → prévisualisation des décisions sans écriture.\ndryRun=False → publie : applique chaque décision (promoted/repeat/\ngraduated/transferred), garde l'audit (élève, classes, auteur).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) academic year.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "academic-years"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AcademicYearRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AcademicYearRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AcademicYearRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AcademicYear"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/academic-years/current/": {
             "get": {
                 "operationId": "v1_academic_years_current_retrieve",
@@ -190,6 +248,163 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/AcademicYear"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/admissions/": {
+            "get": {
+                "operationId": "v1_admissions_list",
+                "description": "GET/PATCH /admissions — demandes d'inscription à traiter (admin/secrétariat).",
+                "parameters": [
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "Quel champ utiliser pour classer les résultats.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un numéro de page de l'ensemble des résultats.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "required": false,
+                        "in": "query",
+                        "description": "Nombre de résultats à retourner par page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un terme de recherche.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "students"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedAdmissionRequestList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/admissions/{id}/": {
+            "get": {
+                "operationId": "v1_admissions_retrieve",
+                "description": "GET/PATCH /admissions — demandes d'inscription à traiter (admin/secrétariat).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) admission request.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "students"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdmissionRequest"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1_admissions_partial_update",
+                "description": "GET/PATCH /admissions — demandes d'inscription à traiter (admin/secrétariat).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) admission request.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "students"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAdmissionRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAdmissionRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAdmissionRequestRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdmissionRequest"
                                 }
                             }
                         },
@@ -388,7 +603,7 @@
             "post": {
                 "operationId": "v1_auth_login_create",
                 "tags": [
-                    "auth"
+                    "v1"
                 ],
                 "security": [
                     {
@@ -421,6 +636,25 @@
                 }
             }
         },
+        "/api/v1/auth/logout-all": {
+            "post": {
+                "operationId": "v1_auth_logout_all_create",
+                "description": "POST /auth/logout-all — déconnexion globale : refresh blacklisté +\ntous les postes de l'utilisateur révoqués (poste volé/perdu).",
+                "tags": [
+                    "auth"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/auth/me": {
             "get": {
                 "operationId": "v1_auth_me_retrieve",
@@ -431,6 +665,46 @@
                     {
                         "bearerAuth": []
                     }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/parent/request-otp": {
+            "post": {
+                "operationId": "v1_auth_parent_request_otp_create",
+                "description": "POST /auth/parent/request-otp — code SMS 6 chiffres (login passwordless / liaison).\n\nRéponse toujours générique : on ne révèle ni l'existence du compte ni\nl'éligibilité du numéro. Le SMS n'est envoyé que si le numéro correspond :\n- purpose=login → un compte PARENT avec ce téléphone ;\n- purpose=link  → un élève dont le contact parent est ce numéro.",
+                "tags": [
+                    "auth"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/parent/verify-otp": {
+            "post": {
+                "operationId": "v1_auth_parent_verify_otp_create",
+                "description": "POST /auth/parent/verify-otp — échange le code contre une session JWT.\n\npurpose=login → {token, refreshToken, user} (même contrat que /auth/login)\npurpose=link  → {verified: true} — la liaison se fait ensuite via\n                POST /parent/children/link (fenêtre de 10 min).",
+                "tags": [
+                    "auth"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {}
                 ],
                 "responses": {
                     "200": {
@@ -680,10 +954,214 @@
                 }
             }
         },
+        "/api/v1/classrooms/": {
+            "get": {
+                "operationId": "v1_classrooms_list",
+                "description": "GET /classrooms — classes avec cycle, PP et effectif.",
+                "parameters": [
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "Quel champ utiliser pour classer les résultats.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un numéro de page de l'ensemble des résultats.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "required": false,
+                        "in": "query",
+                        "description": "Nombre de résultats à retourner par page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un terme de recherche.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "academics"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedClassroomList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/classrooms/{id}/": {
+            "get": {
+                "operationId": "v1_classrooms_retrieve",
+                "description": "GET /classrooms — classes avec cycle, PP et effectif.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) classroom.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "academics"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Classroom"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cycles/": {
+            "get": {
+                "operationId": "v1_cycles_list",
+                "description": "GET /cycles — cycles/sections de l'établissement.",
+                "parameters": [
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "Quel champ utiliser pour classer les résultats.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un numéro de page de l'ensemble des résultats.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "required": false,
+                        "in": "query",
+                        "description": "Nombre de résultats à retourner par page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un terme de recherche.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "academics"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedCycleList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/cycles/{id}/": {
+            "get": {
+                "operationId": "v1_cycles_retrieve",
+                "description": "GET /cycles — cycles/sections de l'établissement.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) cycle.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "academics"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Cycle"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/dashboard/stats": {
             "get": {
                 "operationId": "v1_dashboard_stats_retrieve",
-                "description": "GET /dashboard/stats?academicYear= — agrégats de l'écran d'accueil.\n\nLes compteurs reflètent les modèles déjà implémentés ; les indicateurs\ndes modules non encore livrés (élèves, paiements, absences) renvoient 0\net seront câblés avec leurs apps respectives.",
+                "description": "GET /dashboard/stats?academicYear= — agrégats de l'écran d'accueil.\n\nTous les compteurs sont calculés sur les modèles tenant-scopés réels\n(contextvar tenant posée par le middleware JWT).",
                 "tags": [
                     "dashboard"
                 ],
@@ -1216,6 +1694,258 @@
                 }
             }
         },
+        "/api/v1/exam-papers/": {
+            "get": {
+                "operationId": "v1_exam_papers_list",
+                "description": "Épreuves harmonisées : POST par l'enseignant, visa par la hiérarchie.",
+                "parameters": [
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "Quel champ utiliser pour classer les résultats.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un numéro de page de l'ensemble des résultats.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "required": false,
+                        "in": "query",
+                        "description": "Nombre de résultats à retourner par page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un terme de recherche.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "grades"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedExamPaperList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1_exam_papers_create",
+                "description": "Épreuves harmonisées : POST par l'enseignant, visa par la hiérarchie.",
+                "tags": [
+                    "grades"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExamPaperRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExamPaperRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExamPaperRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/exam-papers/{id}/": {
+            "get": {
+                "operationId": "v1_exam_papers_retrieve",
+                "description": "Épreuves harmonisées : POST par l'enseignant, visa par la hiérarchie.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "grades"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1_exam_papers_partial_update",
+                "description": "Épreuves harmonisées : POST par l'enseignant, visa par la hiérarchie.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "grades"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedExamPaperRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedExamPaperRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedExamPaperRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/exam-papers/{id}/review/": {
+            "patch": {
+                "operationId": "v1_exam_papers_review_partial_update",
+                "description": "PATCH /exam-papers/{id}/review — visa : visa_approved | visa_refused.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "grades"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedExamPaperRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedExamPaperRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedExamPaperRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExamPaper"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/finance/arrears": {
             "get": {
                 "operationId": "v1_finance_arrears_retrieve",
@@ -1348,6 +2078,163 @@
                 "responses": {
                     "200": {
                         "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/grades/": {
+            "get": {
+                "operationId": "v1_grades_list",
+                "description": "Notes — saisie en période ouverte ; toute modification exige une raison (audit).",
+                "parameters": [
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "Quel champ utiliser pour classer les résultats.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un numéro de page de l'ensemble des résultats.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "required": false,
+                        "in": "query",
+                        "description": "Nombre de résultats à retourner par page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un terme de recherche.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "grades"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedGradeList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/grades/{id}/": {
+            "get": {
+                "operationId": "v1_grades_retrieve",
+                "description": "Notes — saisie en période ouverte ; toute modification exige une raison (audit).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) grade.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "grades"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Grade"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1_grades_partial_update",
+                "description": "Notes — saisie en période ouverte ; toute modification exige une raison (audit).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) grade.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "grades"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedGradeRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedGradeRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedGradeRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Grade"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -2873,6 +3760,36 @@
                 }
             }
         },
+        "/api/v1/parent/children/{child_id}": {
+            "get": {
+                "operationId": "v1_parent_children_retrieve_2",
+                "description": "GET /parent/children/{id} — fiche enfant + permissions déléguées.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "child_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/parent/children/{child_id}/attendance": {
             "get": {
                 "operationId": "v1_parent_children_attendance_retrieve",
@@ -2963,6 +3880,36 @@
                 }
             }
         },
+        "/api/v1/parent/children/{child_id}/discipline": {
+            "get": {
+                "operationId": "v1_parent_children_discipline_retrieve",
+                "description": "GET /parent/children/{id}/discipline — sanctions de l'enfant.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "child_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/parent/children/{child_id}/documents": {
             "get": {
                 "operationId": "v1_parent_children_documents_retrieve",
@@ -3023,6 +3970,94 @@
                 }
             }
         },
+        "/api/v1/parent/children/{child_id}/guardians": {
+            "get": {
+                "operationId": "v1_parent_children_guardians_retrieve",
+                "description": "GET/POST /parent/children/{id}/guardians — co-parents & tuteurs.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "child_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1_parent_children_guardians_create",
+                "description": "GET/POST /parent/children/{id}/guardians — co-parents & tuteurs.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "child_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/parent/children/{child_id}/history": {
+            "get": {
+                "operationId": "v1_parent_children_history_retrieve",
+                "description": "GET /parent/children/{id}/history — parcours toutes années,\ny compris dans d'anciennes écoles (lecture seule).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "child_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/parent/children/{child_id}/payments": {
             "get": {
                 "operationId": "v1_parent_children_payments_retrieve",
@@ -3038,6 +4073,85 @@
                         "required": true
                     }
                 ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/parent/children/{child_id}/payments/initiate": {
+            "post": {
+                "operationId": "v1_parent_children_payments_initiate_create",
+                "description": "POST /parent/children/{id}/payments/initiate — MoMo / Orange / carte.\n\nStub agrégateur : la transaction reste « pending » jusqu'au branchement\nd'un vrai prestataire (CinetPay/NotchPay). Le reçu officiel est émis\nuniquement après confirmation.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "child_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/parent/children/{child_id}/timetable": {
+            "get": {
+                "operationId": "v1_parent_children_timetable_retrieve",
+                "description": "GET /parent/children/{id}/timetable — emploi du temps de la classe.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "child_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/parent/children/link": {
+            "post": {
+                "operationId": "v1_parent_children_link_create",
+                "description": "POST /parent/children/link — rattacher un enfant à son compte.\n\nDeux preuves acceptées (maquette écran 24) :\n- {\"phone\": \"+237...\"} : un OTP purpose=link consommé < 10 min sur ce numéro ;\n- {\"matricule\": \"E-001\", \"schoolCode\": \"LBY\"} : connaissance du matricule\n  + code de l'école (tenant.display_name, insensible à la casse).",
                 "tags": [
                     "v1"
                 ],
@@ -3213,6 +4327,72 @@
                 }
             }
         },
+        "/api/v1/parent/payments/{payment_id}/status": {
+            "get": {
+                "operationId": "v1_parent_payments_status_retrieve",
+                "description": "GET /parent/payments/{id}/status — suivi de la transaction.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "payment_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/parent/push-token": {
+            "post": {
+                "operationId": "v1_parent_push_token_create",
+                "description": "POST /parent/push-token — enregistre le token FCM/APNs (upsert).\nDELETE /parent/push-token — désenregistre {token}.",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1_parent_push_token_destroy",
+                "description": "POST /parent/push-token — enregistre le token FCM/APNs (upsert).\nDELETE /parent/push-token — désenregistre {token}.",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/parent/requests/": {
             "get": {
                 "operationId": "v1_parent_requests_list",
@@ -3353,6 +4533,54 @@
                             }
                         },
                         "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/public/{tenant_id}/admissions": {
+            "post": {
+                "operationId": "v1_public_admissions_create",
+                "description": "POST /public/{tenant_id}/admissions — candidature depuis le site web (sans auth).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "tenant_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "students"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PublicAdmissionRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PublicAdmissionRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PublicAdmissionRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
                     }
                 }
             }
@@ -3802,6 +5030,108 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Student"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/subjects/": {
+            "get": {
+                "operationId": "v1_subjects_list",
+                "description": "GET /subjects — matières avec coefficients.",
+                "parameters": [
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "Quel champ utiliser pour classer les résultats.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un numéro de page de l'ensemble des résultats.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "required": false,
+                        "in": "query",
+                        "description": "Nombre de résultats à retourner par page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un terme de recherche.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "academics"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedSubjectList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/subjects/{id}/": {
+            "get": {
+                "operationId": "v1_subjects_retrieve",
+                "description": "GET /subjects — matières avec coefficients.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) subject.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "academics"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Subject"
                                 }
                             }
                         },
@@ -4729,6 +6059,32 @@
                 }
             }
         },
+        "/api/v1/teachers/me/timetable/": {
+            "get": {
+                "operationId": "v1_teachers_me_timetable_retrieve",
+                "description": "GET /teachers/me/timetable — l'emploi du temps de l'enseignant connecté.",
+                "tags": [
+                    "teachers"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Teacher"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/teachers/quota-audit/": {
             "get": {
                 "operationId": "v1_teachers_quota_audit_retrieve",
@@ -5075,7 +6431,7 @@
             },
             "post": {
                 "operationId": "v1_tenants_create",
-                "description": "POST /tenants — provisioning + invite de l'admin établissement.",
+                "description": "POST /tenants — provisioning + invite complète du responsable.\n\nLe responsable reçoit un email avec : identifiants temporaires,\nlien .exe de l'installateur, durée de l'abonnement et étapes\nd'installation — puis change son mot de passe à la 1re connexion.",
                 "tags": [
                     "tenants"
                 ],
@@ -5265,6 +6621,64 @@
                 }
             }
         },
+        "/api/v1/tenants/{id}/renew-subscription/": {
+            "post": {
+                "operationId": "v1_tenants_renew_subscription_create",
+                "description": "POST /tenants/{id}/renew-subscription — renouvellement annuel.\n\n{subscriptionYears: 2}  → prolonge ends_at de N années depuis\nmax(now, ends_at) — jamais de perte de jours restants.\nRemet le statut à `active` (le paiement est acté côté SOMA).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) tenant.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tenants"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TenantRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TenantRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TenantRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Tenant"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/tenants/{id}/users/": {
             "get": {
                 "operationId": "v1_tenants_users_retrieve",
@@ -5415,6 +6829,32 @@
                 "responses": {
                     "200": {
                         "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/tenants/clients/": {
+            "get": {
+                "operationId": "v1_tenants_clients_retrieve",
+                "description": "GET /tenants/clients — vue propriétaire : responsables d'établissement en premier,\nleurs sous-comptes rattachés (secrétaire, intendant, surveillant…).",
+                "tags": [
+                    "tenants"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Tenant"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -5589,6 +7029,87 @@
                 "type": "string",
                 "description": "* `create` - create\n* `update` - update\n* `delete` - delete"
             },
+            "AdminRoleEnum": {
+                "enum": [
+                    "PROVISEUR",
+                    "PRINCIPAL",
+                    "DIRECTEUR_PRIMAIRE",
+                    "DIRECTEUR_ETUDES",
+                    "ADMIN_ETABLISSEMENT"
+                ],
+                "type": "string",
+                "description": "* `PROVISEUR` - PROVISEUR\n* `PRINCIPAL` - PRINCIPAL\n* `DIRECTEUR_PRIMAIRE` - DIRECTEUR_PRIMAIRE\n* `DIRECTEUR_ETUDES` - DIRECTEUR_ETUDES\n* `ADMIN_ETABLISSEMENT` - ADMIN_ETABLISSEMENT"
+            },
+            "AdmissionRequest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "gender": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/GenderC44Enum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "dob": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "desired_class": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "parent_name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "parent_phone": {
+                        "type": "string",
+                        "maxLength": 30
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/Status436Enum"
+                    },
+                    "tenant": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "id",
+                    "name",
+                    "parent_phone",
+                    "tenant",
+                    "updated_at"
+                ]
+            },
             "BatchSms": {
                 "type": "object",
                 "description": "POST /messaging/sms/batch — relances ministérielles, notifications.",
@@ -5643,6 +7164,11 @@
                 "required": [
                     "recipients",
                     "template"
+                ]
+            },
+            "BlankEnum": {
+                "enum": [
+                    ""
                 ]
             },
             "Book": {
@@ -5724,6 +7250,87 @@
                 "required": [
                     "author",
                     "title"
+                ]
+            },
+            "Classroom": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "level": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "cycle": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "cycle_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "academic_year": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "capacity": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "head_teacher": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Professeur principal"
+                    },
+                    "head_teacher_name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "default": ""
+                    },
+                    "students_count": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "default": 0
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "cycle_name",
+                    "head_teacher_name",
+                    "id",
+                    "name",
+                    "students_count"
+                ]
+            },
+            "Cycle": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
                 ]
             },
             "DecisionEnum": {
@@ -6032,6 +7639,195 @@
                 "type": "string",
                 "description": "* `pending` - En attente\n* `validated` - Validée\n* `late` - En retard"
             },
+            "ExamPaper": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "teacher": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "teacher_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "classroom": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "classroom_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "sequence": {
+                        "$ref": "#/components/schemas/SequenceEnum"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "file_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "maxLength": 200
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ExamPaperStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "review_note": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "classroom",
+                    "classroom_name",
+                    "created_at",
+                    "file_url",
+                    "id",
+                    "review_note",
+                    "sequence",
+                    "status",
+                    "teacher",
+                    "teacher_name",
+                    "title"
+                ]
+            },
+            "ExamPaperRequest": {
+                "type": "object",
+                "properties": {
+                    "teacher": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "classroom": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sequence": {
+                        "$ref": "#/components/schemas/SequenceEnum"
+                    },
+                    "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "file_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "minLength": 1,
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "classroom",
+                    "file_url",
+                    "sequence",
+                    "teacher",
+                    "title"
+                ]
+            },
+            "ExamPaperStatusEnum": {
+                "enum": [
+                    "visa_pending",
+                    "visa_approved",
+                    "visa_refused"
+                ],
+                "type": "string",
+                "description": "* `visa_pending` - En attente de visa\n* `visa_approved` - Visa accordé\n* `visa_refused` - Visa refusé"
+            },
+            "FiliereEnum": {
+                "enum": [
+                    "general",
+                    "technique",
+                    "professionnel"
+                ],
+                "type": "string",
+                "description": "* `general` - Enseignement général\n* `technique` - Enseignement technique\n* `professionnel` - Enseignement professionnel"
+            },
+            "GenderC44Enum": {
+                "enum": [
+                    "M",
+                    "F"
+                ],
+                "type": "string",
+                "description": "* `M` - Garçon\n* `F` - Fille"
+            },
+            "Grade": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "evaluation": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "student": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "student_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "matricule": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "score": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$"
+                    },
+                    "published_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "evaluation",
+                    "id",
+                    "matricule",
+                    "published_at",
+                    "score",
+                    "student",
+                    "student_name"
+                ]
+            },
+            "LanguageSectionEnum": {
+                "enum": [
+                    "francophone",
+                    "anglophone",
+                    "bilingue"
+                ],
+                "type": "string",
+                "description": "* `francophone` - Francophone\n* `anglophone` - Anglophone\n* `bilingue` - Bilingue"
+            },
             "Loan": {
                 "type": "object",
                 "properties": {
@@ -6285,6 +8081,17 @@
                 ],
                 "type": "string",
                 "description": "* `dashboard` - Tableau de bord\n* `teachers` - Corps enseignant\n* `students` - Gestion élèves\n* `attendance` - Appel & absences\n* `discipline` - Discipline\n* `finance` - Finances & scolarité\n* `academic` - Classes & matières\n* `pedagogy` - Pédagogie\n* `grades` - Notes & bulletins\n* `reports` - Rapports\n* `health` - Infirmerie\n* `internat` - Internat\n* `transport` - Transport scolaire\n* `library` - Bibliothèque\n* `messaging` - Messagerie SMS\n* `parent_portal` - Espace parent"
+            },
+            "MotifEnum": {
+                "enum": [
+                    "sick",
+                    "late",
+                    "absence",
+                    "payment",
+                    "other"
+                ],
+                "type": "string",
+                "description": "* `sick` - Enfant malade\n* `late` - Retard\n* `absence` - Absence\n* `payment` - Paiement\n* `other` - Autre"
             },
             "Notification": {
                 "type": "object",
@@ -6549,6 +8356,37 @@
                     }
                 }
             },
+            "PaginatedAdmissionRequestList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdmissionRequest"
+                        }
+                    }
+                }
+            },
             "PaginatedBookList": {
                 "type": "object",
                 "required": [
@@ -6576,6 +8414,68 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/Book"
+                        }
+                    }
+                }
+            },
+            "PaginatedClassroomList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Classroom"
+                        }
+                    }
+                }
+            },
+            "PaginatedCycleList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Cycle"
                         }
                     }
                 }
@@ -6638,6 +8538,68 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/Evaluation"
+                        }
+                    }
+                }
+            },
+            "PaginatedExamPaperList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExamPaper"
+                        }
+                    }
+                }
+            },
+            "PaginatedGradeList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Grade"
                         }
                     }
                 }
@@ -6890,6 +8852,37 @@
                     }
                 }
             },
+            "PaginatedSubjectList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Subject"
+                        }
+                    }
+                }
+            },
             "PaginatedTeacherList": {
                 "type": "object",
                 "required": [
@@ -6985,6 +8978,7 @@
             },
             "ParentAppointment": {
                 "type": "object",
+                "description": "Un parent ne peut référencer que SES enfants (tous tenants confondus).",
                 "properties": {
                     "id": {
                         "type": "string",
@@ -7044,6 +9038,7 @@
             },
             "ParentAppointmentRequest": {
                 "type": "object",
+                "description": "Un parent ne peut référencer que SES enfants (tous tenants confondus).",
                 "properties": {
                     "child": {
                         "type": "string",
@@ -7081,14 +9076,47 @@
             },
             "ParentMessage": {
                 "type": "object",
+                "description": "Un parent ne peut référencer que SES enfants (tous tenants confondus).",
                 "properties": {
                     "id": {
                         "type": "string",
                         "format": "uuid",
                         "readOnly": true
                     },
+                    "child": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "child_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "school_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "recipient": {
+                        "type": "string",
+                        "maxLength": 30
+                    },
+                    "motif": {
+                        "$ref": "#/components/schemas/MotifEnum"
+                    },
                     "body": {
                         "type": "string"
+                    },
+                    "attachment_url": {
+                        "type": "string",
+                        "maxLength": 500
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ParentMessageStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
                     },
                     "from_parent": {
                         "type": "boolean",
@@ -7106,26 +9134,56 @@
                 },
                 "required": [
                     "body",
+                    "child_name",
                     "created_at",
                     "from_parent",
                     "id",
-                    "read"
+                    "read",
+                    "school_name",
+                    "status"
                 ]
             },
             "ParentMessageRequest": {
                 "type": "object",
+                "description": "Un parent ne peut référencer que SES enfants (tous tenants confondus).",
                 "properties": {
+                    "child": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "recipient": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 30
+                    },
+                    "motif": {
+                        "$ref": "#/components/schemas/MotifEnum"
+                    },
                     "body": {
                         "type": "string",
                         "minLength": 1
+                    },
+                    "attachment_url": {
+                        "type": "string",
+                        "maxLength": 500
                     }
                 },
                 "required": [
                     "body"
                 ]
             },
+            "ParentMessageStatusEnum": {
+                "enum": [
+                    "open",
+                    "treated"
+                ],
+                "type": "string",
+                "description": "* `open` - Ouvert\n* `treated` - Traité"
+            },
             "ParentRequest": {
                 "type": "object",
+                "description": "Un parent ne peut référencer que SES enfants (tous tenants confondus).",
                 "properties": {
                     "id": {
                         "type": "string",
@@ -7172,6 +9230,7 @@
             },
             "ParentRequestRequest": {
                 "type": "object",
+                "description": "Un parent ne peut référencer que SES enfants (tous tenants confondus).",
                 "properties": {
                     "child": {
                         "type": "string",
@@ -7223,6 +9282,50 @@
                     },
                     "ticket_issued": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "PatchedAdmissionRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                    },
+                    "gender": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/GenderC44Enum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "dob": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "desired_class": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "parent_name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "parent_phone": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 30
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/Status436Enum"
                     }
                 }
             },
@@ -7322,6 +9425,51 @@
                     }
                 }
             },
+            "PatchedExamPaperRequest": {
+                "type": "object",
+                "properties": {
+                    "teacher": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "classroom": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sequence": {
+                        "$ref": "#/components/schemas/SequenceEnum"
+                    },
+                    "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "file_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "minLength": 1,
+                        "maxLength": 200
+                    }
+                }
+            },
+            "PatchedGradeRequest": {
+                "type": "object",
+                "properties": {
+                    "evaluation": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "student": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "score": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$"
+                    }
+                }
+            },
             "PatchedLoanRequest": {
                 "type": "object",
                 "properties": {
@@ -7414,6 +9562,11 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 20
+                    },
+                    "parent_email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
                     },
                     "parent_user": {
                         "type": "integer",
@@ -7509,7 +9662,13 @@
                         "maxLength": 200
                     },
                     "type": {
-                        "$ref": "#/components/schemas/TypeAc2Enum"
+                        "$ref": "#/components/schemas/TypeC5dEnum"
+                    },
+                    "language_section": {
+                        "$ref": "#/components/schemas/LanguageSectionEnum"
+                    },
+                    "filiere": {
+                        "$ref": "#/components/schemas/FiliereEnum"
                     },
                     "plan": {
                         "$ref": "#/components/schemas/PlanEnum"
@@ -7524,6 +9683,11 @@
                         "format": "int64"
                     },
                     "trial_ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "subscription_started_at": {
                         "type": "string",
                         "format": "date-time",
                         "nullable": true
@@ -7569,6 +9733,17 @@
                     "onboarding_completed": {
                         "type": "boolean"
                     },
+                    "idle_lock_minutes": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "activated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
                     "is_active": {
                         "type": "boolean"
                     }
@@ -7583,6 +9758,52 @@
                 ],
                 "type": "string",
                 "description": "* `trial` - Essai\n* `starter` - Starter\n* `pro` - Pro\n* `enterprise` - Enterprise"
+            },
+            "PublicAdmissionRequest": {
+                "type": "object",
+                "description": "Formulaire public — aucune donnée sensible en retour.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                    },
+                    "gender": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/GenderC44Enum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "dob": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "desired_class": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "parent_name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "parent_phone": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 30
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "parent_phone"
+                ]
             },
             "RollCallInput": {
                 "type": "object",
@@ -7871,6 +10092,24 @@
                     "to"
                 ]
             },
+            "SequenceEnum": {
+                "enum": [
+                    "T1",
+                    "T2",
+                    "T3"
+                ],
+                "type": "string",
+                "description": "* `T1` - Trimestre 1\n* `T2` - Trimestre 2\n* `T3` - Trimestre 3"
+            },
+            "Status436Enum": {
+                "enum": [
+                    "pending",
+                    "accepted",
+                    "rejected"
+                ],
+                "type": "string",
+                "description": "* `pending` - En attente\n* `accepted` - Acceptée\n* `rejected` - Rejetée"
+            },
             "Student": {
                 "type": "object",
                 "properties": {
@@ -7923,6 +10162,11 @@
                     "parent_phone": {
                         "type": "string",
                         "maxLength": 20
+                    },
+                    "parent_email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
                     },
                     "parent_user": {
                         "type": "integer",
@@ -8048,6 +10292,11 @@
                         "minLength": 1,
                         "maxLength": 20
                     },
+                    "parent_email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    },
                     "parent_user": {
                         "type": "integer",
                         "nullable": true
@@ -8090,6 +10339,37 @@
                 ],
                 "type": "string",
                 "description": "* `Nouveau` - Nouveau\n* `Ancien` - Ancien\n* `Redoublant` - Redoublant"
+            },
+            "Subject": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "code": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "coefficient": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
             },
             "SubscriptionStatusEnum": {
                 "enum": [
@@ -8504,7 +10784,13 @@
                         "maxLength": 200
                     },
                     "type": {
-                        "$ref": "#/components/schemas/TypeAc2Enum"
+                        "$ref": "#/components/schemas/TypeC5dEnum"
+                    },
+                    "language_section": {
+                        "$ref": "#/components/schemas/LanguageSectionEnum"
+                    },
+                    "filiere": {
+                        "$ref": "#/components/schemas/FiliereEnum"
                     },
                     "plan": {
                         "$ref": "#/components/schemas/PlanEnum"
@@ -8519,6 +10805,11 @@
                         "format": "int64"
                     },
                     "trial_ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "subscription_started_at": {
                         "type": "string",
                         "format": "date-time",
                         "nullable": true
@@ -8560,6 +10851,17 @@
                     "onboarding_completed": {
                         "type": "boolean"
                     },
+                    "idle_lock_minutes": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "activated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
                     "is_active": {
                         "type": "boolean"
                     },
@@ -8578,7 +10880,7 @@
             },
             "TenantCreate": {
                 "type": "object",
-                "description": "POST /tenants — provisioning par SUPER_ADMIN_SOMA.",
+                "description": "POST /tenants — provisioning par SUPER_ADMIN_SOMA.\n\nL'établissement loue la solution à l'année : `subscriptionYears`\n(défaut 1, max 10) fixe `subscription_ends_at` ; une date explicite\n`subscriptionEndsAt` prime si fournie.",
                 "properties": {
                     "id": {
                         "type": "string",
@@ -8590,7 +10892,10 @@
                         "maxLength": 200
                     },
                     "type": {
-                        "$ref": "#/components/schemas/TypeAc2Enum"
+                        "$ref": "#/components/schemas/TypeC5dEnum"
+                    },
+                    "language_section": {
+                        "$ref": "#/components/schemas/LanguageSectionEnum"
                     },
                     "plan": {
                         "$ref": "#/components/schemas/PlanEnum"
@@ -8616,6 +10921,14 @@
                     "locale": {
                         "type": "string",
                         "maxLength": 5
+                    },
+                    "admin_role": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminRoleEnum"
+                            }
+                        ],
+                        "description": "Déduit du type si absent : primaire→DIRECTEUR_PRIMAIRE, college→PRINCIPAL, lycee/secondaire/technique→PROVISEUR, superieur→DIRECTEUR_ETUDES\n\n* `PROVISEUR` - PROVISEUR\n* `PRINCIPAL` - PRINCIPAL\n* `DIRECTEUR_PRIMAIRE` - DIRECTEUR_PRIMAIRE\n* `DIRECTEUR_ETUDES` - DIRECTEUR_ETUDES\n* `ADMIN_ETABLISSEMENT` - ADMIN_ETABLISSEMENT"
                     }
                 },
                 "required": [
@@ -8626,7 +10939,7 @@
             },
             "TenantCreateRequest": {
                 "type": "object",
-                "description": "POST /tenants — provisioning par SUPER_ADMIN_SOMA.",
+                "description": "POST /tenants — provisioning par SUPER_ADMIN_SOMA.\n\nL'établissement loue la solution à l'année : `subscriptionYears`\n(défaut 1, max 10) fixe `subscription_ends_at` ; une date explicite\n`subscriptionEndsAt` prime si fournie.",
                 "properties": {
                     "name": {
                         "type": "string",
@@ -8634,7 +10947,10 @@
                         "maxLength": 200
                     },
                     "type": {
-                        "$ref": "#/components/schemas/TypeAc2Enum"
+                        "$ref": "#/components/schemas/TypeC5dEnum"
+                    },
+                    "language_section": {
+                        "$ref": "#/components/schemas/LanguageSectionEnum"
                     },
                     "plan": {
                         "$ref": "#/components/schemas/PlanEnum"
@@ -8670,6 +10986,27 @@
                         "format": "email",
                         "writeOnly": true,
                         "minLength": 1
+                    },
+                    "admin_role": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminRoleEnum"
+                            }
+                        ],
+                        "description": "Déduit du type si absent : primaire→DIRECTEUR_PRIMAIRE, college→PRINCIPAL, lycee/secondaire/technique→PROVISEUR, superieur→DIRECTEUR_ETUDES\n\n* `PROVISEUR` - PROVISEUR\n* `PRINCIPAL` - PRINCIPAL\n* `DIRECTEUR_PRIMAIRE` - DIRECTEUR_PRIMAIRE\n* `DIRECTEUR_ETUDES` - DIRECTEUR_ETUDES\n* `ADMIN_ETABLISSEMENT` - ADMIN_ETABLISSEMENT"
+                    },
+                    "subscription_years": {
+                        "type": "integer",
+                        "maximum": 10,
+                        "minimum": 1,
+                        "writeOnly": true,
+                        "default": 1
+                    },
+                    "subscription_ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "writeOnly": true,
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -8738,7 +11075,13 @@
                         "maxLength": 200
                     },
                     "type": {
-                        "$ref": "#/components/schemas/TypeAc2Enum"
+                        "$ref": "#/components/schemas/TypeC5dEnum"
+                    },
+                    "language_section": {
+                        "$ref": "#/components/schemas/LanguageSectionEnum"
+                    },
+                    "filiere": {
+                        "$ref": "#/components/schemas/FiliereEnum"
                     },
                     "plan": {
                         "$ref": "#/components/schemas/PlanEnum"
@@ -8753,6 +11096,11 @@
                         "format": "int64"
                     },
                     "trial_ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "subscription_started_at": {
                         "type": "string",
                         "format": "date-time",
                         "nullable": true
@@ -8797,6 +11145,17 @@
                     },
                     "onboarding_completed": {
                         "type": "boolean"
+                    },
+                    "idle_lock_minutes": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "activated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
                     },
                     "is_active": {
                         "type": "boolean"
@@ -8844,15 +11203,18 @@
                     "refresh"
                 ]
             },
-            "TypeAc2Enum": {
+            "TypeC5dEnum": {
                 "enum": [
                     "primaire",
+                    "college",
+                    "lycee",
+                    "college_lycee",
                     "secondaire",
                     "technique",
                     "superieur"
                 ],
                 "type": "string",
-                "description": "* `primaire` - École primaire\n* `secondaire` - Secondaire (collège/lycée)\n* `technique` - Enseignement technique\n* `superieur` - Enseignement supérieur"
+                "description": "* `primaire` - École primaire\n* `college` - Collège\n* `lycee` - Lycée\n* `college_lycee` - Collège & Lycée\n* `secondaire` - Secondaire (collège/lycée)\n* `technique` - Enseignement technique\n* `superieur` - Enseignement supérieur"
             }
         },
         "securitySchemes": {

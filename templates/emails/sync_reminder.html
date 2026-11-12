@@ -1,0 +1,62 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+{% if lang == "en" or lang == "bi" %}
+<h2 style="margin:0 0 8px;font-size:20px;color:#1e3a8a;">
+  Device not synced — data at risk
+</h2>
+<p>
+  The device <strong>{{ device_name }}</strong> (used by {{ user_name }})
+  at <strong>{{ tenant_name }}</strong> has not connected to SOMA for
+  <strong>{{ days_stale }} day(s)</strong> — since {{ last_seen|date:"d/m/Y H:i" }}.
+</p>
+<p>
+  All entries made on this device exist only on its local disk.
+  <strong>Connect it to the Internet</strong> so the data is safely
+  backed up on the SOMA servers.
+</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:18px 0;background:#fff7ed;border:1px solid #fdba74;border-radius:12px;">
+  <tr><td style="padding:14px 22px;font-size:13px;color:#9a3412;">
+    {% if level == "critical" %}
+    <strong>Critical:</strong> the offline licence allows at most
+    {{ offline_max }} days without connection — after that the device
+    will be locked and unsaved data may be lost.
+    {% else %}
+    A computer failure or theft would permanently destroy this
+    unsynchronised data.
+    {% endif %}
+  </td></tr>
+</table>
+{% endif %}
+{% if lang == "bi" %}<hr style="border:none;border-top:1px solid #e2e8f0;margin:26px 0;">{% endif %}
+{% if lang == "fr" or lang == "bi" %}
+<h2 style="margin:0 0 8px;font-size:20px;color:#1e3a8a;">
+  Poste non synchronisé — données à risque
+</h2>
+<p>
+  Le poste <strong>{{ device_name }}</strong> (utilisé par {{ user_name }})
+  de <strong>{{ tenant_name }}</strong> ne s'est pas connecté à SOMA depuis
+  <strong>{{ days_stale }} jour(s)</strong> — dernier contact le
+  {{ last_seen|date:"d/m/Y H:i" }}.
+</p>
+<p>
+  Toutes les saisies effectuées sur ce poste n'existent que sur son
+  disque local. <strong>Connectez-le à Internet</strong> pour que les
+  données soient sauvegardées sur les serveurs SOMA.
+</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:18px 0;background:#fff7ed;border:1px solid #fdba74;border-radius:12px;">
+  <tr><td style="padding:14px 22px;font-size:13px;color:#9a3412;">
+    {% if level == "critical" %}
+    <strong>Critique :</strong> la licence hors-ligne autorise au maximum
+    {{ offline_max }} jours sans connexion — passé ce délai le poste
+    sera verrouillé et les données non sauvegardées risquent d'être perdues.
+    {% else %}
+    Une panne ou un vol de l'ordinateur détruirait définitivement ces
+    données non synchronisées.
+    {% endif %}
+  </td></tr>
+</table>
+{% endif %}
+{% endblock %}

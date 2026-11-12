@@ -58,6 +58,9 @@ class StudentViewSet(viewsets.ModelViewSet):
         return super().get_permissions()
 
     def perform_create(self, serializer):
+        from apps.students.services import check_student_quota
+
+        check_student_quota(self.request.user.tenant)
         student = serializer.save()
         if student.parent_email:
             self._notify_parent(student)
@@ -67,8 +70,16 @@ class StudentViewSet(viewsets.ModelViewSet):
         from apps.core.emails import send_html_mail
 
         tenant = student.tenant
+        lang = {"anglophone": "en", "bilingue": "bi"}.get(
+            tenant.language_section, "fr"
+        )
+        subjects = {
+            "fr": f"Inscription de {student.name} — {tenant}",
+            "en": f"{student.name} enrolment — {tenant}",
+            "bi": f"Inscription de {student.name} / Enrolment — {tenant}",
+        }
         send_html_mail(
-            subject=f"Inscription de {student.name} — {tenant}",
+            subject=subjects[lang],
             template="parent_welcome",
             context={
                 "tenant_name": str(tenant),
@@ -76,6 +87,7 @@ class StudentViewSet(viewsets.ModelViewSet):
                 "student_name": student.name,
                 "class_name": student.class_name,
                 "app_url": getattr(settings, "PARENT_APP_URL", ""),
+                "lang": lang,
             },
             recipient_list=[student.parent_email],
         )

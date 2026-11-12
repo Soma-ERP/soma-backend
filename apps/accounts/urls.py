@@ -6,8 +6,11 @@ from apps.accounts.views import (
     ChangePasswordView,
     DeviceViewSet,
     LoginView,
+    LogoutAllView,
     LogoutView,
     MeView,
+    ParentRequestOtpView,
+    ParentVerifyOtpView,
     PasswordResetConfirmView,
     PasswordResetView,
     PinUnlockView,
@@ -22,6 +25,7 @@ urlpatterns = [
     path("auth/login", LoginView.as_view()),
     path("auth/refresh", RefreshView.as_view()),
     path("auth/logout", LogoutView.as_view()),
+    path("auth/logout-all", LogoutAllView.as_view()),
     path("auth/me", MeView.as_view()),
     path("auth/change-password", ChangePasswordView.as_view()),
     path("auth/accept-invite", AcceptInviteView.as_view()),
@@ -29,6 +33,8 @@ urlpatterns = [
     path("auth/password-reset/confirm", PasswordResetConfirmView.as_view()),
     path("auth/pin", SetPinView.as_view()),
     path("auth/unlock", PinUnlockView.as_view()),
+    path("auth/parent/request-otp", ParentRequestOtpView.as_view()),
+    path("auth/parent/verify-otp", ParentVerifyOtpView.as_view()),
 ]
 
 urlpatterns += router.urls

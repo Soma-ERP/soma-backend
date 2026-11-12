@@ -164,6 +164,17 @@ REST_FRAMEWORK = {
     ),
     "EXCEPTION_HANDLER": "apps.core.exceptions.soma_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.ScopedRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/minute",
+        "user": "2000/hour",
+        "otp": "5/minute",
+        "login": "10/minute",
+    },
 }
 
 SPECTACULAR_SETTINGS = {
@@ -181,7 +192,7 @@ SPECTACULAR_SETTINGS = {
 
 # --- JWT ---
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=12),
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
@@ -248,6 +259,7 @@ SOMA = {
     "PIN_MAX_FAILURES": 5,
     "PIN_LOCKOUT_MINUTES": 15,
     "TRIAL_DAYS": 30,
+    "DEFAULT_SUBSCRIPTION_YEARS": 1,
     "OFFLINE_MAX_DAYS": 30,
     "PAST_DUE_GRACE_DAYS": 15,
     "DATA_EXPORT_RETENTION_DAYS": 90,

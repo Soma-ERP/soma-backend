@@ -80,3 +80,31 @@ curl -X POST https://<vous>.pythonanywhere.com/api/v1/auth/login \
 - **Uploads `media/`** : mapper URL `/media/` → `~/soma-backend/media` dans Web.
 - **Plan Postgres** (payant) : `DATABASE_URL=postgres://...` — `psycopg` déjà dans requirements.
 - **Logs** : `logs/soma.log` + console d'erreurs de l'onglet Web.
+
+## 8. Tâches planifiées (rappels abonnement + sync)
+
+La tâche quotidienne envoie **deux** types de rappels (email + SMS,
+FR/EN/bilingue) : échéance d'abonnement (J-30/14/7/3/1) **et** alertes
+« poste non synchronisé » (seuils 5/10/15/20 j, quotidien en zone
+critique — protection contre la perte de données locales) :
+
+```bash
+python manage.py send_subscription_reminders
+```
+
+Sur PythonAnywhere → onglet **Tasks** → « Create a new scheduled task » :
+
+- **Time** : `08:00` UTC (chaque jour)
+- **Command** :
+
+```bash
+/home/<vous>/.virtualenvs/soma/bin/python /home/<vous>/soma-backend/manage.py send_subscription_reminders
+```
+
+Environnement : la commande hérite de `.env` via `manage.py` — rien d'autre à
+faire. Vérifier le résultat dans le log de la tâche (bouton « Task log »).
+
+> Free tier PythonAnywhere : les scheduled tasks **ne sont pas disponibles**.
+> Alternative : `always-on task` payante, ou déclencheur externe
+> (GitHub Actions / cron-job.org) qui appelle un endpoint super-admin, ou
+> lancer la commande manuellement chaque semaine depuis la console Bash.

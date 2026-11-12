@@ -13,7 +13,9 @@ class UserRole(models.TextChoices):
     SUPER_ADMIN_SOMA = "SUPER_ADMIN_SOMA"
     ADMIN_ETABLISSEMENT = "ADMIN_ETABLISSEMENT"
     PROVISEUR = "PROVISEUR"
+    PRINCIPAL = "PRINCIPAL"  # chef d'établissement — collège
     DIRECTEUR_PRIMAIRE = "DIRECTEUR_PRIMAIRE"
+    DIRECTEUR_ETUDES = "DIRECTEUR_ETUDES"  # chef d'établissement — supérieur
     CENSEUR = "CENSEUR"
     PREFET = "PREFET"
     SURVEILLANT = "SURVEILLANT"
@@ -227,3 +229,78 @@ class PasswordResetToken(TimeStampedModel):
     @property
     def is_valid(self):
         return self.used_at is None and self.expires_at > timezone.now()
+
+
+class OtpPurpose(models.TextChoices):
+    LOGIN = "login", "Connexion"
+    LINK = "link", "Liaison enfant"
+
+
+class OtpCode(TimeStampedModel):
+    """OTP SMS 6 chiffres — login passwordless parent & liaison d'enfant.
+
+    Non scopé à un tenant : un parent peut ne pas encore avoir de compte
+    ou être rattaché à un établissement différent de celui de l'enfant.
+    Le code est stocké haché (jamais en clair en base).
+    """
+
+    OTP_TTL_MINUTES = 5
+    MAX_ATTEMPTS = 3
+    RESEND_COOLDOWN_SECONDS = 30
+
+    phone = models.CharField(max_length=20, db_index=True)
+    code_hash = models.CharField(max_length=64)
+    purpose = models.CharField(
+        max_length=10, choices=OtpPurpose.choices, default=OtpPurpose.LOGIN
+    )
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @staticmethod
+    def _hash(code):
+        import hashlib
+
+        return hashlib.sha256(code.encode()).hexdigest()
+
+    @classmethod
+    def issue(cls, phone, purpose=OtpPurpose.LOGIN):
+        """Invalide les anciens codes et émet un nouveau code en clair."""
+        import secrets
+
+        cls.objects.filter(phone=phone, purpose=purpose, consumed_at__isnull=True).update(
+            consumed_at=timezone.now()
+        )
+        code = f"{secrets.randbelow(1000000):06d}"
+        cls.objects.create(
+            phone=phone,
+            code_hash=cls._hash(code),
+            purpose=purpose,
+            expires_at=timezone.now() + timedelta(minutes=cls.OTP_TTL_MINUTES),
+        )
+        return code
+
+    @classmethod
+    def resend_allowed(cls, phone, purpose=OtpPurpose.LOGIN):
+        last = cls.objects.filter(phone=phone, purpose=purpose).first()
+        if last is None:
+            return True
+        elapsed = (timezone.now() - last.created_at).total_seconds()
+        return elapsed >= cls.RESEND_COOLDOWN_SECONDS
+
+    def verify(self, code):
+        """True si le code correspond et est encore valide (sinon incrémente attempts)."""
+        if self.consumed_at or self.expires_at <= timezone.now():
+            return False
+        if self.attempts >= self.MAX_ATTEMPTS:
+            return False
+        if self.code_hash != self._hash(code):
+            self.attempts += 1
+            self.save(update_fields=["attempts"])
+            return False
+        self.consumed_at = timezone.now()
+        self.save(update_fields=["consumed_at"])
+        return True

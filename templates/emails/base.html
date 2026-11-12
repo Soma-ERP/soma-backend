@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{% if lang == "en" %}en{% else %}fr{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,8 +23,13 @@
         <tr>
           <td style="padding:20px 36px;background:#f8fafc;border-top:1px solid #e2e8f0;">
             <p style="margin:0;font-size:12px;color:#64748b;">
+              {% if lang == "en" %}
+              This email was sent automatically by SOMA — please do not reply.
+              If you are not the intended recipient, please ignore it.
+              {% else %}
               Cet email a été envoyé automatiquement par SOMA — ne pas répondre.
               Si vous n'êtes pas concerné, ignorez ce message.
+              {% endif %}
             </p>
           </td>
         </tr>

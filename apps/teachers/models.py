@@ -101,9 +101,21 @@ class TeacherAssignment(TenantScopedModel):
 class TimetableSlot(TenantScopedModel):
     """Créneau hebdomadaire de l'emploi du temps."""
 
+    class Day(models.TextChoices):
+        MONDAY = "monday", "Lundi"
+        TUESDAY = "tuesday", "Mardi"
+        WEDNESDAY = "wednesday", "Mercredi"
+        THURSDAY = "thursday", "Jeudi"
+        FRIDAY = "friday", "Vendredi"
+        SATURDAY = "saturday", "Samedi"
+
     teacher = models.ForeignKey(Teacher, on_delete=models.CASCADE, related_name="timetable")
     classroom = models.ForeignKey("academics.Classroom", on_delete=models.CASCADE)
     subject = models.ForeignKey("academics.Subject", on_delete=models.CASCADE)
+    day = models.CharField(max_length=10, choices=Day.choices, default=Day.MONDAY)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+    room = models.CharField(max_length=50, blank=True)
     role = models.CharField(max_length=30, blank=True)  # CM, TD, TP…
     hours_per_week = models.PositiveSmallIntegerField(default=2)
 

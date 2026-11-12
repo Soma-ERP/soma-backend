@@ -179,6 +179,9 @@ class SyncPullView(APIView):
             state.watermark = watermark
             state.last_pull_at = timezone.now()
             state.save(update_fields=["watermark", "last_pull_at"])
+            # Heartbeat : tout contact compte comme « poste vu »
+            device.last_seen_at = timezone.now()
+            device.save(update_fields=["last_seen_at"])
 
         return Response({"changes": changes, "watermark": watermark})
 

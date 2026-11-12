@@ -1,0 +1,148 @@
+{% extends "emails/base.html" %}
+{% block content %}
+{% if lang == "en" or lang == "bi" %}
+<h2 style="margin:0 0 8px;font-size:20px;color:#1e3a8a;">
+  Welcome to SOMA, {{ first_name }}
+</h2>
+<p>
+  Congratulations — your school <strong>{{ tenant_name }}</strong> is now
+  powered by <strong>SOMA</strong>, the school management platform covering
+  students, staff, attendance, grades, finance, report cards and parent
+  communication.
+</p>
+<p>You have been designated as the administrator: <strong>{{ role_label }}</strong>.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:20px 0;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:12px;">
+  <tr><td style="padding:18px 22px;">
+    <p style="margin:0 0 4px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.4px;font-weight:600;">
+      Your credentials
+    </p>
+    <p style="margin:0;font-size:15px;">
+      <strong>Identifier:</strong> {{ email }}<br>
+      <strong>Temporary password:</strong>
+      <code style="background:#fff;border:1px solid #bfdbfe;border-radius:6px;padding:2px 8px;font-size:15px;letter-spacing:.5px;">{{ temp_password }}</code>
+    </p>
+    <p style="margin:10px 0 0;font-size:12.5px;color:#64748b;">
+      For your security, you will be asked to set a new password on first login.
+    </p>
+  </td></tr>
+</table>
+
+{% if installer_url %}
+<p style="margin:24px 0 8px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.4px;font-weight:600;">
+  Step 1 — Install the desktop application
+</p>
+<p style="margin:28px 0;text-align:center;">
+  <a href="{{ installer_url }}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;">
+    Download SOMA Desktop {{ installer_version }} (.exe)
+  </a>
+</p>
+{% endif %}
+
+<p style="margin:0 0 8px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.4px;font-weight:600;">
+  {% if installer_url %}Step 2{% else %}Next step{% endif %} — Get started
+</p>
+<ol style="margin:0;padding-left:20px;line-height:1.9;">
+  <li>Open the app and sign in with the credentials above.</li>
+  <li>Set your personal password, then your PIN code.</li>
+  <li>Complete the setup wizard: school information, academic year,
+      classes, subjects and modules to activate.</li>
+  <li>Then invite your staff (secretary, supervisor, cashier…) —
+      each will receive their own credentials.</li>
+</ol>
+<p style="font-size:13px;color:#475569;">
+  You can also activate your account online:
+  <a href="{{ invite_url }}" style="color:#2563eb;word-break:break-all;">{{ invite_url }}</a>
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:20px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+  <tr><td style="padding:14px 22px;font-size:13px;color:#475569;">
+    {% if plan %}<strong>Plan:</strong> {{ plan }} · {% endif %}
+    {% if subscription_ends_at %}
+      <strong>Subscription active until:</strong> {{ subscription_ends_at|date:"d/m/Y" }}
+    {% endif %}<br>
+    <strong>Link validity:</strong> 72 hours — after that, ask your SOMA
+    contact for a resend.<br>
+    <strong>Offline mode:</strong> your account works offline for up to
+    30 days; data synchronises automatically once you are connected.
+  </td></tr>
+</table>
+{% endif %}
+{% if lang == "bi" %}<hr style="border:none;border-top:1px solid #e2e8f0;margin:26px 0;">{% endif %}
+{% if lang != "en" %}
+<h2 style="margin:0 0 8px;font-size:20px;color:#1e3a8a;">
+  Bienvenue sur SOMA, {{ first_name }}
+</h2>
+<p>
+  Félicitations — votre établissement <strong>{{ tenant_name }}</strong> est
+  désormais équipé de <strong>SOMA</strong>, la plateforme de gestion scolaire
+  qui centralise élèves, enseignants, présences, notes, finances, bulletins
+  et communication avec les parents.
+</p>
+<p>
+  Vous avez été désigné(e) responsable : <strong>{{ role_label }}</strong>.
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:20px 0;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:12px;">
+  <tr><td style="padding:18px 22px;">
+    <p style="margin:0 0 4px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.4px;font-weight:600;">
+      Vos accès
+    </p>
+    <p style="margin:0;font-size:15px;">
+      <strong>Identifiant :</strong> {{ email }}<br>
+      <strong>Mot de passe temporaire :</strong>
+      <code style="background:#fff;border:1px solid #bfdbfe;border-radius:6px;padding:2px 8px;font-size:15px;letter-spacing:.5px;">{{ temp_password }}</code>
+    </p>
+    <p style="margin:10px 0 0;font-size:12.5px;color:#64748b;">
+      Pour votre sécurité, un nouveau mot de passe vous sera demandé à la
+      première connexion.
+    </p>
+  </td></tr>
+</table>
+
+{% if installer_url %}
+<p style="margin:24px 0 8px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.4px;font-weight:600;">
+  Étape 1 — Installez l'application desktop
+</p>
+<p style="margin:28px 0;text-align:center;">
+  <a href="{{ installer_url }}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;">
+    Télécharger SOMA Desktop {{ installer_version }} (.exe)
+  </a>
+</p>
+{% endif %}
+
+<p style="margin:0 0 8px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.4px;font-weight:600;">
+  {% if installer_url %}Étape 2{% else %}Prochaine étape{% endif %} — Démarrez
+</p>
+<ol style="margin:0;padding-left:20px;line-height:1.9;">
+  <li>Ouvrez l'application et connectez-vous avec vos accès ci-dessus.</li>
+  <li>Définissez votre mot de passe personnel, puis votre code PIN.</li>
+  <li>Complétez l'assistant d'installation : informations de l'établissement,
+      année académique, classes, matières et modules à activer.</li>
+  <li>Invitez ensuite vos collaborateurs (secrétaire, censeur, caissier…) —
+      chacun recevra ses propres accès.</li>
+</ol>
+<p style="font-size:13px;color:#475569;">
+  Vous pouvez aussi activer votre compte directement en ligne :
+  <a href="{{ invite_url }}" style="color:#2563eb;word-break:break-all;">{{ invite_url }}</a>
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:20px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+  <tr><td style="padding:14px 22px;font-size:13px;color:#475569;">
+    {% if plan %}<strong>Formule :</strong> {{ plan }} · {% endif %}
+    {% if subscription_ends_at %}
+      <strong>Abonnement actif jusqu'au :</strong> {{ subscription_ends_at|date:"d/m/Y" }}
+    {% endif %}<br>
+    <strong>Lien valable :</strong> 72 heures — passé ce délai, demandez un
+    renvoi à votre interlocuteur SOMA.<br>
+    <strong>Assistance :</strong> votre compte fonctionne hors-ligne jusqu'à
+    30 jours ; la synchronisation se fait automatiquement dès que vous êtes
+    connecté.
+  </td></tr>
+</table>
+{% endif %}
+{% endblock %}

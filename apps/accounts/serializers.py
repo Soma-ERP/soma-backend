@@ -13,6 +13,8 @@ class UserSerializer(serializers.ModelSerializer):
     has_pin = serializers.BooleanField(read_only=True)
     idle_lock_minutes = serializers.SerializerMethodField()
     pending_invite_id = serializers.SerializerMethodField()
+    visible_modules = serializers.SerializerMethodField()
+    type_profile = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -33,6 +35,8 @@ class UserSerializer(serializers.ModelSerializer):
             "has_pin",
             "idle_lock_minutes",
             "pending_invite_id",
+            "visible_modules",
+            "type_profile",
             "date_joined",
         ]
         read_only_fields = fields
@@ -55,6 +59,28 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_idle_lock_minutes(self, obj):
         return obj.tenant.idle_lock_minutes if obj.tenant else 10
+
+    def get_visible_modules(self, obj):
+        """Modules actifs ∩ droits du rôle — sidebar prête à l'emploi."""
+        from apps.tenants.constants import ROLE_VISIBLE_MODULES
+
+        if not obj.tenant:
+            return ["dashboard"]
+        active = set(
+            obj.tenant.tenantmodule_set.filter(is_active=True).values_list(
+                "module", flat=True
+            )
+        ) | {"dashboard"}
+        visible = ROLE_VISIBLE_MODULES.get(obj.role)
+        return sorted(active) if visible is None else sorted(active & visible)
+
+    def get_type_profile(self, obj):
+        """Structure propre au type d'établissement (rôles, cycles,
+        évaluation, périodes localisées) — le primaire ne voit jamais
+        les éléments du secondaire, et inversement."""
+        from apps.tenants.constants import get_type_profile
+
+        return get_type_profile(obj.tenant) if obj.tenant else None
 
 
 class LoginSerializer(serializers.Serializer):
@@ -248,9 +274,11 @@ class AdminCreateUserSerializer(serializers.Serializer):
         return value.lower()
 
     def validate_role(self, value):
-        if value in ("SUPER_ADMIN_SOMA", "ADMIN_ETABLISSEMENT"):
+        from apps.core.permissions import RESPONSIBLE_ROLES
+
+        if value == "SUPER_ADMIN_SOMA" or value in RESPONSIBLE_ROLES:
             raise serializers.ValidationError(
-                "Ce rôle ne peut pas être attribué par un admin d'établissement."
+                "Les rôles de direction sont attribués par SOMA uniquement."
             )
         return value
 
@@ -279,3 +307,18 @@ def build_token_pair(user):
         "user": UserSerializer(user).data,
         "mustChangePassword": user.must_change_password,
     }
+
+
+class OtpRequestSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=20)
+    purpose = serializers.ChoiceField(
+        choices=["login", "link"], required=False, default="login"
+    )
+
+
+class OtpVerifySerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=20)
+    code = serializers.CharField(max_length=6, min_length=6)
+    purpose = serializers.ChoiceField(
+        choices=["login", "link"], required=False, default="login"
+    )

@@ -11,7 +11,11 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.accounts.serializers import AdminCreateUserSerializer, UserSerializer
 from apps.accounts.services import create_invite
-from apps.core.permissions import IsAdminEtablissement, IsSuperAdminSoma
+from apps.core.permissions import (
+    RESPONSIBLE_ROLES,
+    IsAdminEtablissement,
+    IsSuperAdminSoma,
+)
 from apps.tenants.constants import CORE_MODULES, DEFAULT_MODULES, ROLE_REQUIRED_MODULE
 from apps.tenants.models import ModuleCatalog, Tenant, TenantModule
 from apps.tenants.serializers import (
@@ -29,11 +33,12 @@ ONBOARDING_STEPS = ["profile", "structure", "services", "users"]
 
 
 class IsSuperAdminOrTenantAdmin(IsSuperAdminSoma):
-    """SUPER_ADMIN_SOMA accède à tout ; ADMIN_ETABLISSEMENT uniquement à son tenant."""
+    """SUPER_ADMIN_SOMA accède à tout ; tout chef d'établissement
+    (proviseur, principal, directeur…) uniquement à son tenant."""
 
     def has_permission(self, request, view):
         return super().has_permission(request, view) or (
-            request.user.is_authenticated and request.user.role == "ADMIN_ETABLISSEMENT"
+            request.user.is_authenticated and request.user.role in RESPONSIBLE_ROLES
         )
 
     def has_object_permission(self, request, view, obj):
@@ -59,28 +64,97 @@ class TenantViewSet(viewsets.ModelViewSet):
         return TenantSerializer
 
     def create(self, request, *args, **kwargs):
-        """POST /tenants — provisioning + invite de l'admin établissement."""
+        """POST /tenants — provisioning + invite complète du responsable.
+
+        Le responsable reçoit un email avec : identifiants temporaires,
+        lien .exe de l'installateur, durée de l'abonnement et étapes
+        d'installation — puis change son mot de passe à la 1re connexion.
+        """
+        import secrets
+
+        from apps.tenants.constants import RESPONSIBLE_ROLE_BY_TYPE
+
         serializer = TenantCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         admin_email = serializer.validated_data.pop("admin_email")
+        admin_role = serializer.validated_data.pop("admin_role", None)
+        years = serializer.validated_data.pop(
+            "subscription_years", settings.SOMA["DEFAULT_SUBSCRIPTION_YEARS"]
+        )
+        ends_at = serializer.validated_data.pop("subscription_ends_at", None)
+        now = timezone.now()
         tenant = Tenant.objects.create(
-            trial_ends_at=timezone.now() + timedelta(days=settings.SOMA["TRIAL_DAYS"]),
+            trial_ends_at=now + timedelta(days=settings.SOMA["TRIAL_DAYS"]),
+            subscription_started_at=now,
+            subscription_ends_at=ends_at or now + timedelta(days=365 * years),
             **serializer.validated_data,
         )
         # Modules par défaut activés au provisioning
-        TenantModule.objects.bulk_create(
-            TenantModule(tenant=tenant, module=code) for code in DEFAULT_MODULES
-        )
+        tenant.provision_default_modules()
+        temp_password = secrets.token_urlsafe(9)
         admin = User.objects.create_user(
             email=admin_email.lower(),
-            role="ADMIN_ETABLISSEMENT",
+            password=temp_password,
+            role=admin_role or RESPONSIBLE_ROLE_BY_TYPE.get(tenant.type, "ADMIN_ETABLISSEMENT"),
             tenant=tenant,
             status="invited",
             must_change_password=True,
         )
-        create_invite(admin, invited_by=request.user)
+        create_invite(admin, invited_by=request.user, temp_password=temp_password)
         return Response(TenantSerializer(tenant).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path="renew-subscription")
+    def renew_subscription(self, request, pk=None):
+        """POST /tenants/{id}/renew-subscription — renouvellement annuel.
+
+        {subscriptionYears: 2}  → prolonge ends_at de N années depuis
+        max(now, ends_at) — jamais de perte de jours restants.
+        Remet le statut à `active` (le paiement est acté côté SOMA).
+        """
+        if request.user.role != "SUPER_ADMIN_SOMA":
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        tenant = self.get_object()
+        try:
+            years = int(request.data.get("subscription_years", 1))
+        except (TypeError, ValueError):
+            return Response(
+                {"message": "subscriptionYears invalide.", "code": "validation_error"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not 1 <= years <= 10:
+            return Response(
+                {"message": "subscriptionYears : 1 à 10.", "code": "validation_error"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        now = timezone.now()
+        ends_at = request.data.get("subscription_ends_at")
+        if ends_at:
+            from django.utils.dateparse import parse_datetime
+
+            parsed = parse_datetime(ends_at)
+            if parsed is None:
+                return Response(
+                    {"message": "subscriptionEndsAt invalide.", "code": "validation_error"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            tenant.subscription_ends_at = parsed
+        else:
+            base = max(now, tenant.subscription_ends_at or now)
+            tenant.subscription_ends_at = base + timedelta(days=365 * years)
+        if not tenant.subscription_started_at:
+            tenant.subscription_started_at = now
+        tenant.subscription_status = "active"
+        tenant.is_active = True
+        tenant.save(
+            update_fields=[
+                "subscription_ends_at",
+                "subscription_started_at",
+                "subscription_status",
+                "is_active",
+            ]
+        )
+        return Response(TenantSerializer(tenant).data)
 
     @action(detail=True, methods=["get", "post"], url_path="users")
     def users(self, request, pk=None):
@@ -107,8 +181,23 @@ class TenantViewSet(viewsets.ModelViewSet):
         serializer = AdminCreateUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        # Règle : le service doit être actif avant de créer l'accès du rôle.
+        # Règle : le rôle doit exister dans ce type d'établissement
+        # (pas de Censeur en primaire, pas d'Instituteur au lycée).
         role = serializer.validated_data["role"]
+        from apps.tenants.constants import TYPE_PROFILES
+
+        allowed = TYPE_PROFILES.get(tenant.type, {}).get("roles", [])
+        if allowed and role not in allowed:
+            return Response(
+                {
+                    "message": f"Le rôle {role} n'existe pas dans un établissement de type {tenant.type}.",
+                    "code": "role_not_allowed",
+                    "fieldErrors": {"role": "Rôle incompatible avec le type d'établissement."},
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Règle : le service doit être actif avant de créer l'accès du rôle.
         required_module = ROLE_REQUIRED_MODULE.get(role)
         if required_module and not tenant.has_module(required_module):
             module_label = ModuleCatalog(required_module).label

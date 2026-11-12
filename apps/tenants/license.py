@@ -20,12 +20,17 @@ def issue_license_token(user):
     tenant = user.tenant
     offline_days = settings.SOMA["OFFLINE_MAX_DAYS"]
 
+    from apps.tenants.constants import ROLE_VISIBLE_MODULES
+
+    active_modules = set(
+        tenant.tenantmodule_set.filter(is_active=True).values_list("module", flat=True)
+    ) | {"dashboard"}
+    visible = ROLE_VISIBLE_MODULES.get(user.role)
     features = {
         "role": user.role,
-        "modules": list(
-            tenant.tenantmodule_set.filter(is_active=True).values_list("module", flat=True)
-        )
-        + ["dashboard"],
+        "modules": sorted(active_modules),
+        # Sidebar prête à l'emploi : modules actifs ∩ droits du rôle
+        "visibleModules": sorted(active_modules) if visible is None else sorted(active_modules & visible),
         "quotaStudents": tenant.quota_students,
     }
     payload = {

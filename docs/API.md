@@ -1,7 +1,7 @@
 # Documentation API — soma-backend v1
 
 > **Pour l'équipe frontend** (desktop Angular + `soma-parents-mobile`).
-> Base URL : `https://<host>/api/v1` — en dev : `http://localhost:8000/api/v1`.
+> Base URL : `https://soma2026.pythonanywhere.com/api/v1` — dev local : `http://localhost:8000/api/v1`.
 > Doc interactive (Swagger) : `/api/docs/` · Schéma OpenAPI : `/api/schema/`.
 
 ## Démarrage rapide
@@ -28,8 +28,16 @@ curl -X POST http://localhost:8000/api/v1/auth/refresh \
   -d '{"refreshToken": "..."}'
 ```
 
-**Compte de démo** (après le smoke test) : `proviseur@lby.cm` / `Xk9$mP2vQe7!Bz` —
-établissement « Lycée Bilingue de Yaoundé » peuplé (élèves, notes, paiements).
+**Comptes de démo** (serveur `soma2026.pythonanywhere.com`, mot de passe commun `Soma2026!Demo`) :
+
+| Compte | Rôle | Établissement |
+|---|---|---|
+| `admin@soma.education` | `SUPER_ADMIN_SOMA` | tous les tenants |
+| `proviseur@lby.cm` | `ADMIN_ETABLISSEMENT` | Lycée Bilingue de Yaoundé (peuplé : élèves, notes, paiements) |
+| `censeur@lby.cm` / `secretaire@lby.cm` / `caissier@lby.cm` | collaborateurs | idem |
+| `parent@lby.cm` | `PARENT` | 2 enfants liés (Tle C) |
+
+8 établissements existent en prod (primaire, collège, lycée, secondaire — pays CM).
 
 ## Sommaire
 
@@ -50,8 +58,9 @@ curl -X POST http://localhost:8000/api/v1/auth/refresh \
 | 13 | [Notifications](#13-notifications-notifications) | list, read, read-all |
 | 14 | [SMS](#14-messagerie-sms-messaging--rôles-gestion) | sms, batch |
 | 15 | [Sync offline](#15-sync-offline-first-sync--postes-desktop-enregistrés) | push, pull, number-ranges |
-| 16 | [Parents](#16-espace-parent-parent--rôle-parent-app-mobile-soma-parents-mobile) | children + endpoints scopés |
-| 17 | [Config établissement](#17-configuration-établissement) | tenant/type, coefficients |
+| 16 | [Parents](#16-espace-parent-parent--rôle-parent-app-mobile-soma-parents-mobile) | children + endpoints scopés, permissions déléguées |
+| 17 | [Admissions publiques](#17-admissions-publiques-site-web-de-létablissement) | `/public/{tenantId}/admissions` (sans auth), traitement |
+| 18 | [Config établissement](#18-configuration-établissement) | tenant/type, coefficients |
 
 ## Conventions générales
 
@@ -71,7 +80,11 @@ curl -X POST http://localhost:8000/api/v1/auth/refresh \
 
 ### Rôles (17)
 
-`SUPER_ADMIN_SOMA` · `ADMIN_ETABLISSEMENT` · `PROVISEUR` · `DIRECTEUR_PRIMAIRE` · `CENSEUR` · `PREFET` · `SURVEILLANT` · `INTERNAT` · `SECRETAIRE` · `BIBLIOTHECAIRE` · `INTENDANT` · `CAISSIER` · `INFIRMIERE` · `ENSEIGNANT` · `INSTITUTEUR` · `CONSEILLER_ORIENTATION` · `PARENT`
+`SUPER_ADMIN_SOMA` · `ADMIN_ETABLISSEMENT` · `PROVISEUR` · `PRINCIPAL` · `DIRECTEUR_PRIMAIRE` · `DIRECTEUR_ETUDES` · `CENSEUR` · `PREFET` · `SURVEILLANT` · `INTERNAT` · `SECRETAIRE` · `BIBLIOTHECAIRE` · `INTENDANT` · `CAISSIER` · `INFIRMIERE` · `ENSEIGNANT` · `INSTITUTEUR` · `CONSEILLER_ORIENTATION` · `PARENT`
+
+> **Chefs d'établissement** (`PROVISEUR`, `PRINCIPAL`, `DIRECTEUR_PRIMAIRE`,
+> `DIRECTEUR_ETUDES`) : attribués par SOMA uniquement, un par tenant.
+> Ils héritent des accès `PROVISEUR` (visa, gouvernance) quel que soit le type d'école.
 
 > Le responsable d'établissement (proviseur lycée / directeur primaire) a le rôle technique **`ADMIN_ETABLISSEMENT`** — il voit tout.
 
@@ -94,6 +107,11 @@ curl -X POST http://localhost:8000/api/v1/auth/refresh \
 | `invalid_token` | Token de reset expiré ou invalide |
 | `pdf_unavailable` | Génération PDF indisponible sur le serveur (503) |
 | `no_copies` | Bibliothèque : aucun exemplaire disponible |
+| `year_not_closed` | Clôturer l'année avant de publier la promotion (409) |
+| `already_published` | Promotion déjà publiée (409) |
+| `invalid_decisions` / `no_decisions` | Promotion : payload de décisions invalide (400) |
+| `tenant_not_found` | Admission publique : tenantId inconnu ou inactif (404) |
+| `change_reason_required` | Modification de note sans justification (400) |
 
 ---
 
@@ -132,7 +150,33 @@ Le refresh est **rotatif** : un nouveau `refreshToken` est renvoyé à chaque ap
 { "refreshToken": "<jwt>" }
 ```
 
-### `GET /auth/me` → `User` (cf. shape login, avec `hasPin`, `idleLockMinutes`)
+### `POST /auth/logout-all` → `204` — déconnexion globale
+
+```json
+{ "refreshToken": "<jwt>" }
+// Blackliste le refresh ET révoque TOUS les postes (devices) de
+// l'utilisateur — poste volé/perdu, suspicion de compromission.
+```
+
+### `GET /auth/me` → `User` (cf. shape login, avec `hasPin`, `idleLockMinutes`, `visibleModules`)
+
+> **`visibleModules`** : modules actifs ∩ droits du rôle — la sidebar du
+> frontend se construit directement dessus (ex. `SECRETAIRE` →
+> `["attendance","dashboard","reports","students"]` ; responsable → tous
+> les modules actifs). Aussi présent dans `licenseToken.features.visibleModules`.
+
+> **`typeProfile`** : structure propre au type d'établissement — le
+> primaire ne voit jamais les éléments du secondaire, et inversement :
+> ```json
+> { "roles": ["SECRETAIRE","INSTITUTEUR",...],   // rôles créables dans CE type
+>   "cycles": ["maternelle","elementaire"],     // | "college"/"lycee" | "licence"…
+>   "grading": "competencies",                  // | "average20" | "gpa"
+>   "termSystem": "trimester",                  // | "sequence6" | "semester"
+>   "terms": ["Trimestre 1",...],               // localisé FR/EN selon languageSection
+>   "hasSeries": false, "hasExamVisa": false }
+> ```
+> La création d'un rôle hors profil renvoie `400 role_not_allowed`
+> (pas de Censeur en primaire, pas d'Instituteur au lycée).
 
 ### `POST /auth/change-password` → `204`
 
@@ -167,8 +211,38 @@ Le refresh est **rotatif** : un nouveau `refreshToken` est renvoyé à chaque ap
 | `PUT /auth/pin` | `{ pin: "1234", currentPassword: "..." }` → `{ hasPin: true }`. Exige le mot de passe. PIN 4-8 chiffres |
 | `POST /auth/unlock` | `{ refreshToken, pin }` → `{ token, refreshToken }`. Le PIN **seul ne crée jamais de session** — le refresh du poste est requis |
 
-- Verrouillage interface après `idleLockMinutes` d'inactivité (paramétrable par tenant, défaut 10).
+- Verrouillage interface après `idleLockMinutes` d'inactivité (paramétrable
+  par tenant via `PATCH /tenants/{id}` → `idleLockMinutes`, défaut 10).
 - 5 échecs PIN → verrou 15 min.
+
+**Contrat de verrouillage côté desktop** (poste partagé — ex. la secrétaire
+s'absente, l'ordinateur reste allumé) :
+
+1. L'app surveille l'inactivité ; à `idleLockMinutes` → **efface le token
+   d'accès de la mémoire** et affiche l'écran PIN (refresh + licence restent
+   en stockage local chiffré).
+2. Déverrouillage : `POST /auth/unlock {refreshToken, pin}` → nouveau
+   `{token, refreshToken}`. Sans réseau : le PIN est vérifié en local
+   (hash stocké) **uniquement si** la licence offline est encore valide.
+3. Poste perdu/volé : `POST /auth/logout-all` depuis un autre appareil →
+   tous les postes révoqués, la licence du poste volé devient inutilisable.
+
+### Activation desktop (premier lancement — Internet **obligatoire**)
+
+```
+1. Installateur : vérifie la connexion, crée la DB locale chiffrée.
+2. POST /auth/login         → JWT + user {tenantType, tenantLanguageSection,
+                                          idleLockMinutes, ...}
+   → 1re connexion : activatedAt du tenant horodaté côté serveur
+3. POST /devices/           → 201 {deviceId, licenseToken, offlineDaysAllowed}
+   → licence signée (modules actifs, quota, fenêtre offline 30 j) —
+     activation atomique : stocker licenseToken en DB locale
+4. onboardingCompleted=false → wizard /onboarding/* (profile : type, filière,
+   languageSection, devise… → structure → services → users)
+5. POST /onboarding/complete → « Nous préparons votre interface »
+   → GET /sync/pull (données initiales) → dashboard selon tenantType
+   × tenantLanguageSection × modules actifs
+```
 
 ---
 
@@ -179,11 +253,28 @@ Le refresh est **rotatif** : un nouveau `refreshToken` est renvoyé à chaque ap
 ```json
 { "name": "Lycée de Nkol-Eton", "type": "secondaire", "plan": "trial",
   "quotaStudents": 500, "adminEmail": "proviseur@lycee.cm",
+  "subscriptionYears": 2,
+  "adminRole": "PROVISEUR",
   "country": "CM", "currency": "XAF", "timezoneName": "Africa/Douala", "locale": "fr" }
-// → 201 Tenant + invite email/SMS envoyée au responsable + modules par défaut activés
+// → 201 Tenant + EMAIL COMPLET au responsable : identifiants temporaires,
+//   lien .exe de l'installateur, durée de l'abonnement, étapes d'installation
+//   + modules par défaut activés
 ```
 
-Types : `primaire` | `secondaire` | `technique` | `superieur` — Plans : `trial` | `starter` | `pro` | `enterprise`
+- `subscriptionYears` (1–10, défaut 1) → `subscriptionEndsAt = now + N ans` —
+  l'établissement **loue la solution à l'année** ; `subscriptionEndsAt` explicite possible
+- `adminRole` : `PROVISEUR` | `PRINCIPAL` | `DIRECTEUR_PRIMAIRE` | `DIRECTEUR_ETUDES` | `ADMIN_ETABLISSEMENT`
+  — déduit du `type` si absent (college→`PRINCIPAL`, primaire→`DIRECTEUR_PRIMAIRE`,
+  superieur→`DIRECTEUR_ETUDES`, sinon `PROVISEUR`)
+
+Types : `primaire` | `college` | `lycee` | `secondaire` | `technique` | `superieur`
+Plans : `trial` | `starter` | `pro` | `enterprise` — Filière : `general` | `technique` | `professionnel`
+Section linguistique : `francophone` | `anglophone` | `bilingue` (champ `languageSection`)
+
+**Shape `Tenant`** : `{ id, name, displayName, type, country ("CM"), currency ("XAF"),
+timezoneName, locale, filiere, languageSection, plan, quotaStudents, isActive,
+subscriptionStatus, trialEndsAt, subscriptionStartedAt, subscriptionEndsAt,
+currentAcademicYear, onboardingCompleted }`
 
 ### `GET /tenants` — liste (super-admin, paginée) · `GET/PATCH /tenants/{id}` — profil
 
@@ -193,12 +284,39 @@ Types : `primaire` | `secondaire` | `technique` | `superieur` — Plans : `trial
 { "displayName": "...", "logoUrl": "...", "locale": "fr", "currentAcademicYear": "2025-2026" }
 ```
 
+### `POST /tenants/{id}/renew-subscription` — `SUPER_ADMIN_SOMA`
+
+```json
+{ "subscriptionYears": 2 }   // ou { "subscriptionEndsAt": "2029-12-31T00:00:00Z" }
+// → prolonge ends_at depuis max(now, ends_at) — aucun jour restant perdu
+// → remet subscriptionStatus à "active" (paiement acté côté SOMA)
+```
+
+**Cycle de vie de l'abonnement** (évalué à la volée à chaque requête) :
+`trial` → `active` ; `ends_at` dépassé → `past_due` (grâce **15 j**) → `suspended`.
+Un tenant suspendu reçoit `403 subscription_suspended` partout **sauf**
+`/license/status`, `/auth/me`, `/auth/logout`, `/auth/refresh`.
+
+**Rappels d'échéance** (type Canal+ / SaaS) — commande quotidienne
+`python manage.py send_subscription_reminders` (cron, voir DEPLOY.md §8) :
+
+- Seuils : **J-30, J-14, J-7, J-3, J-1** avant `subscriptionEndsAt` (ou `trialEndsAt`)
+- Destinataires : tous les responsables actifs du tenant (`PROVISEUR`, `PRINCIPAL`,
+  `DIRECTEUR_*`) — **email + SMS** selon les coordonnées disponibles
+- Langue selon `languageSection` : francophone → FR, anglophone → EN,
+  bilingue → contenu bilingue FR/EN
+- Idempotent : table `SubscriptionReminder` (tenant + seuil + échéance) —
+  aucune relance en double ; après renouvellement les rappels repartent
+  pour la **nouvelle** échéance
+- Le seuil envoyé couvre les seuils plus larges non passés (cron lancé tard)
+
 ### `GET/POST /tenants/{id}/users` — `ADMIN_ETABLISSEMENT`
 
 ```json
 // POST — crée un compte invité + invite email/SMS 72h
 { "name": "Fatou Binet", "email": "infirmiere@lycee.cm", "role": "INFIRMIERE", "phone": "+237..." }
-// 201 → User { status: "invited", mustChangePassword: true }
+// 201 → User { status: "invited", mustChangePassword: true, pendingInviteId: "uuid" }
+//       pendingInviteId → à passer à POST /invites/{id}/resend si besoin
 
 // ⚠️ 400 module_inactive si le service du rôle n'est pas activé
 // (ex. rôle INFIRMIERE sans module "health" actif)
@@ -267,6 +385,38 @@ Types : `primaire` | `secondaire` | `technique` | `superieur` — Plans : `trial
 | `GET /academic-years/current` | année courante → `404 no_current_year` |
 | `POST /academic-years` | `ADMIN_ETABLISSEMENT` — `{ name: "2025-2026", startDate, endDate, isCurrent }` |
 | `POST /academic-years/{id}/close` | clôture → `409 already_closed` · `409 current_year_open` si on crée une année courante sans clôturer |
+| `POST /academic-years/{id}/promote` | promotion preview + publish (ci-dessous) |
+
+### `POST /academic-years/{id}/promote` — promotion d'année
+
+```json
+// 1) Prévisualisation — rien n'est écrit
+{ "dryRun": true,
+  "decisions": [
+    { "studentId": "uuid", "status": "promoted", "toClassroomId": "uuid" },
+    { "studentId": "uuid", "status": "repeat" },
+    { "studentId": "uuid", "status": "graduated" },
+    { "studentId": "uuid", "status": "transferred", "note": "Déménagement" }
+  ]}
+// → 200 { dryRun, year, decisions: [{studentId, studentName, fromClassroom, toClassroom, status, note}] }
+
+// 2) Publication — dryRun:false applique en transaction :
+//    promoted → classe cible + année suivante (status "Ancien")
+//    repeat   → année suivante (status "Redoublant")
+//    graduated / transferred → archivé (jamais supprimé, audit conservé)
+```
+
+Prérequis : l'année doit être **clôturée** (`409 year_not_closed`) et pas déjà publiée (`409 already_published`). Chaque décision est tracée (auteur, classes origine/cible, note).
+
+### Structure scolaire (CRUD scopés tenant)
+
+| Endpoint | Description |
+|---|---|
+| `GET/POST /cycles` | Cycles (1er cycle, 2nd cycle…) |
+| `GET/POST /classrooms` | Classes `{name, level, cycle, capacity, academicYear}` |
+| `GET/POST /subjects` | Matières `{name, code, coefficient}` |
+
+`PATCH`/`DELETE` sur `/{id}` selon les permissions d'écriture habituelles.
 
 ### `GET /dashboard/stats?academicYear=`
 
@@ -400,6 +550,22 @@ Méthodes : `Orange Money` · `MTN MoMo` · `Espèces / Caisse` · `Virement / B
 | `GET/POST /evaluations` | tous | journal d'évaluations |
 | `POST /evaluations/{id}/validate` | `CENSEUR,PROVISEUR,ADMIN_ETABLISSEMENT` | valide + verrouille la saisie |
 
+### Épreuves harmonisées (`/exam-papers`)
+
+| Endpoint | Rôle | Description |
+|---|---|---|
+| `GET /exam-papers/` | gestion | épreuves déposées `{teacher, classroom, sequence, status, fileUrl}` |
+| `PATCH /exam-papers/{id}/review` | `CENSEUR,PROVISEUR,ADMIN_ETABLISSEMENT` | visa hiérarchique `{status: "approved"|"rejected", note?}` |
+
+Statuts : `visa_pending` → `approved` | `rejected`. Le dépôt se fait via `POST /teachers/me/exam-papers`.
+
+### Notes (`/grades`) — gouvernance
+
+| Endpoint | Description |
+|---|---|
+| `GET /grades/` | liste scopée tenant |
+| `PATCH /grades/{id}` | correction **avant publication** — `changeReason` **obligatoire** (`400 change_reason_required` sinon). Toute modification est journalisée (`HistoricalGrade`, visible en admin). |
+
 **Bulletin data** : `{ studentId, studentName, matricule, className, term, subjects: [{subject, coefficient, average}], overallAverage, conductScore, unjustifiedAbsencesHours, appreciation }`
 
 ---
@@ -491,6 +657,35 @@ Plages de numérotation officielle allouées par poste — deux postes hors-lign
 
 > **`device_revoked` (403)** : tout appel sync avec un `deviceId` révoqué est refusé.
 
+### Rappel « poste non synchronisé » — protection anti-perte de données
+
+Un poste qui ne se connecte plus accumule des saisies uniquement locales :
+panne ou vol du PC = perte définitive. Deux mécanismes :
+
+**Côté app** — `GET /license/status?deviceId={id}` renvoie :
+
+```json
+{ "sync": { "lastSyncAt": "2026-10-31T22:37Z", "daysSinceSync": 12,
+            "syncAlert": "ok | reminder | urgent | critical" } }
+```
+
+| `syncAlert` | Condition | Comportement attendu dans l'app |
+|---|---|---|
+| `ok` | < 5 j | rien |
+| `reminder` | ≥ 5 j | bandeau « Connectez-vous pour sauvegarder vos données » |
+| `urgent` | ≥ 10 j | alerte bloquante au démarrage (ignorable) |
+| `critical` | ≥ `offlineDaysAllowed` − 3 j | « Licence offline bientôt expirée — connexion obligatoire » |
+
+Hors-ligne, l'app calcule `daysSinceSync` elle-même (date du dernier
+push/pull local vs date du poste) — même échelle de seuils.
+
+**Côté serveur** — le cron quotidien (`send_subscription_reminders`,
+DEPLOY.md §8) envoie email + SMS au propriétaire du poste aux seuils
+J-5/10/15/20 ; à partir d'« urgent » les responsables sont aussi notifiés ;
+en zone critique l'alerte repart chaque jour. Idempotent : une alerte par
+seuil et par période d'inactivité (`DeviceSyncAlert`) ; un poste qui
+re-synchronise puis redevient inactif déclenche une nouvelle série.
+
 ---
 
 ## 16. Espace parent (`/parent/*`) — rôle `PARENT`, app mobile `soma-parents-mobile`
@@ -499,21 +694,67 @@ Plages de numérotation officielle allouées par poste — deux postes hors-lign
 
 | Endpoint | Description |
 |---|---|
-| `GET /parent/children` | `[{id, name, matricule, className, gender, photoUrl}]` |
+| `GET /parent/children` | `[{id, name, matricule, className, gender, photoUrl, schoolName, schoolType, academicYear, alertLevel, isNew}]` — **multi-écoles** : tous les enfants, tous tenants |
+| `POST /parent/children/link` | `{phone}` (après OTP `purpose:"link"`) ou `{matricule, schoolCode}` → `{linked: [...]}` |
+| `GET /parent/children/{id}` | fiche enfant **+ `permissions` effectives** (Guardian) + bloc `school` `{name, country, currency, timezoneName, locale, languageSection, type}` |
 | `GET /parent/children/{id}/dashboard` | synthèse : absences, dernières notes, solde |
 | `GET /parent/children/{id}/attendance` | absences & retards |
 | `GET /parent/children/{id}/grades` | notes **publiées** uniquement |
+| `GET /parent/children/{id}/discipline` | `{conductScore, sanctions[]}` |
 | `GET /parent/children/{id}/bulletins` | `[{term, url}]` — PDF par trimestre |
 | `GET /parent/children/{id}/payments` | `{ balance, tuitionStatus, receipts[] }` |
+| `POST /parent/children/{id}/payments/initiate` | `{amount, method: "momo"\|"orange"\|"card", phone}` → `202 {paymentId, status}` (agrégateur en stub) |
+| `GET /parent/payments/{id}/status` | `{paymentId, status, amount, method, providerRef}` |
+| `GET /parent/children/{id}/timetable` | `[{day, startTime, endTime, subject, room, teacherName}]` |
+| `GET /parent/children/{id}/history` | parcours toutes années/écoles (lecture seule) |
+| `GET/POST /parent/children/{id}/guardians` | co-parents : `{phone, level: "admin"\|"limited"\|"readonly", permissions?}` |
 | `GET /parent/children/{id}/documents` | `[{type: "card"|"certificate", url}]` |
 | `GET/POST /parent/requests` | demandes admin `{child, requestType, details}` |
+| `GET/PATCH /parent/requests/{id}` | suivi / retrait d'une demande (statuts : `soumise`, `en_traitement`, `prete`, `refusee`, `retiree`) |
+| `GET/POST /parent/messages` | fil par école : `{child, recipient, motif: "sick"\|"late"\|"absence"\|"payment"\|"other", body, attachmentUrl?}` |
+| `POST/DELETE /parent/push-token` | `{token, platform: "android"\|"ios"}` → `204` |
+
+**Auth passwordless parent** (app mobile) :
+
+```json
+POST /auth/parent/request-otp  { "phone": "+237655000000", "purpose": "login" }
+// → { "message": "Si ce numéro est connu, un code a été envoyé.", "resendAfter": 30 }
+//   (+ devCode en DEBUG) — SMS envoyé uniquement si le numéro est connu
+POST /auth/parent/verify-otp   { "phone": "+237655000000", "code": "123456" }
+// → même contrat que /auth/login : {token, refreshToken, user}
+// purpose:"link" → { "verified": true } puis POST /parent/children/link
+// Erreurs : 400 invalid_otp (3 essais max, code 5 min), 429 (5 req/min throttlées)
+```
 | `GET/POST /parent/appointments` | RDV `{child?, staffMember?, requestedAt, motif}` |
 | `GET/POST /parent/messages` | messagerie établissement |
 | `GET /parent/notifications` | notifications push |
 
 ---
 
-## 17. Configuration établissement
+## 17. Admissions publiques (site web de l'établissement)
+
+### `POST /public/{tenantId}/admissions` — **public, sans auth**
+
+Candidature depuis le site vitrine de l'établissement → crée une demande
+côté secrétariat. Ne renvoie aucune donnée, seulement un message générique.
+
+```json
+// Request
+{ "name": "Nadia Kengne", "gender": "F", "dob": "2012-05-10",
+  "desiredClass": "6e", "parentName": "Kengne Paul",
+  "parentPhone": "+237699444444", "message": "Inscription 2026-2027" }
+// 201 → { "message": "Votre demande a bien été transmise à l'établissement." }
+// 404 → tenant_not_found
+```
+
+### `GET/PATCH /admissions/` — `ADMIN_ETABLISSEMENT`, `SECRETAIRE`
+
+Boîte de réception des candidatures à traiter. `PATCH /admissions/{id}` →
+`{status: "pending"|"accepted"|"rejected"}`.
+
+---
+
+## 18. Configuration établissement
 
 | Endpoint | Rôle | Description |
 |---|---|---|

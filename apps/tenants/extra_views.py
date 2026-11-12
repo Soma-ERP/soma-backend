@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import Invite
+from apps.accounts.models import Device, Invite
 from apps.accounts.services import send_invite
 from apps.core.permissions import HasRole, IsAdminEtablissement, IsSuperAdminSoma
 from apps.tenants.license import issue_license_token, subscription_state
@@ -30,6 +30,16 @@ class LicenseStatusView(APIView):
         tenant = request.user.tenant
         data = subscription_state(tenant)
         data["licenseToken"] = issue_license_token(request.user)
+
+        # État de sync du poste appelant (rappel « connectez-vous »).
+        device_id = request.query_params.get("deviceId")
+        if device_id:
+            from apps.sync.alerts import device_sync_state
+
+            device = Device.objects.filter(
+                device_id=device_id, user=request.user, revoked_at__isnull=True
+            ).first()
+            data["sync"] = device_sync_state(device) if device else None
         return Response(data)
 
 

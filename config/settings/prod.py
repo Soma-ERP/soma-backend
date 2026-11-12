@@ -9,6 +9,14 @@ if env("DATABASE_URL", default="").startswith("mysql"):
 
 DEBUG = False
 
+# Garde-fou : refuser de démarrer en prod avec la clé de développement.
+if SECRET_KEY == "django-insecure-dev-only-change-me":  # noqa: F405
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        "SECRET_KEY de développement en production — définir une vraie clé dans .env."
+    )
+
 # PythonAnywhere : pas de worker Celery possible en compte gratuit —
 # les tâches (SMS, emails) tournent en ligne. Mettre False + broker externe
 # (Upstash/Redis Cloud) sur un plan payant avec always-on task.

@@ -16,6 +16,7 @@ class TenantSerializer(serializers.ModelSerializer):
             "subscription_status",
             "quota_students",
             "trial_ends_at",
+            "subscription_started_at",
             "subscription_ends_at",
             "display_name",
             "logo_url",
@@ -25,6 +26,8 @@ class TenantSerializer(serializers.ModelSerializer):
             "timezone_name",
             "current_academic_year",
             "onboarding_completed",
+            "idle_lock_minutes",
+            "activated_at",
             "is_active",
             "created_at",
         ]
@@ -32,9 +35,32 @@ class TenantSerializer(serializers.ModelSerializer):
 
 
 class TenantCreateSerializer(serializers.ModelSerializer):
-    """POST /tenants — provisioning par SUPER_ADMIN_SOMA."""
+    """POST /tenants — provisioning par SUPER_ADMIN_SOMA.
+
+    L'établissement loue la solution à l'année : `subscriptionYears`
+    (défaut 1, max 10) fixe `subscription_ends_at` ; une date explicite
+    `subscriptionEndsAt` prime si fournie.
+    """
 
     admin_email = serializers.EmailField(write_only=True)
+    admin_role = serializers.ChoiceField(
+        choices=[
+            "PROVISEUR",
+            "PRINCIPAL",
+            "DIRECTEUR_PRIMAIRE",
+            "DIRECTEUR_ETUDES",
+            "ADMIN_ETABLISSEMENT",
+        ],
+        required=False,
+        help_text="Déduit du type si absent : primaire→DIRECTEUR_PRIMAIRE, "
+        "college→PRINCIPAL, lycee/secondaire/technique→PROVISEUR, superieur→DIRECTEUR_ETUDES",
+    )
+    subscription_years = serializers.IntegerField(
+        min_value=1, max_value=10, required=False, default=1, write_only=True
+    )
+    subscription_ends_at = serializers.DateTimeField(
+        required=False, allow_null=True, write_only=True
+    )
 
     class Meta:
         model = Tenant
@@ -50,6 +76,9 @@ class TenantCreateSerializer(serializers.ModelSerializer):
             "timezone_name",
             "locale",
             "admin_email",
+            "admin_role",
+            "subscription_years",
+            "subscription_ends_at",
         ]
         read_only_fields = ["id"]
 

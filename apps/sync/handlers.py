@@ -38,6 +38,9 @@ def handle_student_create(tenant, user, payload):
 
     if Student.objects.filter(matricule=payload["matricule"]).exists():
         return None, "Matricule déjà utilisé"
+    quota = tenant.quota_students
+    if quota and Student.objects.filter(tenant=tenant).count() >= quota:
+        return None, "quota_exceeded"
     student = Student.objects.create(
         tenant=tenant,
         name=payload["name"],

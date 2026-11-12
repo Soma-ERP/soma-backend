@@ -1,16 +1,74 @@
 {% extends "emails/base.html" %}
 {% block content %}
-<p>Bonjour <strong>{{ first_name }}</strong>,</p>
-<p>Votre compte <strong>{{ role_label }}</strong> a été créé sur l'espace de
-<strong>{{ tenant_name }}</strong>.</p>
-<p style="margin:28px 0;text-align:center;">
-  <a href="{{ invite_url }}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:600;">
-    Activer mon compte
-  </a>
+{% if lang == "en" or lang == "bi" %}
+<h2 style="margin:0 0 8px;font-size:20px;color:#1e3a8a;">
+  Welcome to SOMA, {{ first_name }}
+</h2>
+<p>
+  An account <strong>{{ role_label }}</strong> has been created for you on
+  the <strong>{{ tenant_name }}</strong> workspace.
 </p>
-<p style="font-size:13px;color:#64748b;">
-  Ce lien est valable <strong>72 heures</strong>. Si le bouton ne fonctionne pas,
-  copiez ce lien dans votre navigateur :<br>
-  <span style="word-break:break-all;">{{ invite_url }}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:18px 0;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;">
+  <tr><td style="padding:16px 22px;font-size:14px;color:#0c4a6e;">
+    <strong>Your identifier:</strong> {{ email }}
+  </td></tr>
+</table>
+<p><strong>How to get started:</strong></p>
+<ol style="padding-left:20px;line-height:1.9;">
+  <li><strong>Download and install</strong> SOMA Desktop:
+    {% if installer_url %}
+    <a href="{{ installer_url }}" style="display:inline-block;background:#1e3a8a;color:#ffffff;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:600;font-size:13px;">
+      Download SOMA Desktop{% if installer_version %} v{{ installer_version }}{% endif %} (.exe)
+    </a>
+    {% else %}link provided by your school.{% endif %}
+  </li>
+  <li><strong>Set your password</strong> (valid 72 h):
+    <a href="{{ invite_url }}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:600;font-size:13px;">
+      Activate my account
+    </a>
+  </li>
+  <li><strong>Sign in</strong> in the app with your email — your dashboard
+    opens directly with the tools for your role.</li>
+</ol>
+<p style="font-size:12px;color:#64748b;word-break:break-all;">
+  If the button does not work, copy this link into your browser: {{ invite_url }}
 </p>
+{% endif %}
+{% if lang == "bi" %}<hr style="border:none;border-top:1px solid #e2e8f0;margin:26px 0;">{% endif %}
+{% if lang == "fr" or lang == "bi" %}
+<h2 style="margin:0 0 8px;font-size:20px;color:#1e3a8a;">
+  Bienvenue sur SOMA, {{ first_name }}
+</h2>
+<p>
+  Un compte <strong>{{ role_label }}</strong> a été créé pour vous sur
+  l'espace de <strong>{{ tenant_name }}</strong>.
+</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       style="margin:18px 0;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;">
+  <tr><td style="padding:16px 22px;font-size:14px;color:#0c4a6e;">
+    <strong>Votre identifiant :</strong> {{ email }}
+  </td></tr>
+</table>
+<p><strong>Pour commencer :</strong></p>
+<ol style="padding-left:20px;line-height:1.9;">
+  <li><strong>Téléchargez et installez</strong> SOMA Desktop :
+    {% if installer_url %}
+    <a href="{{ installer_url }}" style="display:inline-block;background:#1e3a8a;color:#ffffff;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:600;font-size:13px;">
+      Télécharger SOMA Desktop{% if installer_version %} v{{ installer_version }}{% endif %} (.exe)
+    </a>
+    {% else %}lien fourni par votre établissement.{% endif %}
+  </li>
+  <li><strong>Définissez votre mot de passe</strong> (valable 72 h) :
+    <a href="{{ invite_url }}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 22px;border-radius:8px;font-weight:600;font-size:13px;">
+      Activer mon compte
+    </a>
+  </li>
+  <li><strong>Connectez-vous</strong> dans l'application avec votre email —
+    votre tableau de bord s'ouvre directement avec les outils de votre rôle.</li>
+</ol>
+<p style="font-size:12px;color:#64748b;word-break:break-all;">
+  Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : {{ invite_url }}
+</p>
+{% endif %}
 {% endblock %}
