@@ -183,6 +183,18 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "SubscriptionStatusEnum": ["trial", "active", "past_due", "suspended"],
+        "GenderEnum": ["M", "F"],
+        "TenantTypeEnum": [
+            "primaire",
+            "college",
+            "lycee",
+            "secondaire",
+            "technique",
+            "superieur",
+        ],
+    },
     "TAGS": [
         {"name": "auth", "description": "Authentification & session"},
         {"name": "tenants", "description": "Établissements, utilisateurs, profil"},

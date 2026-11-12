@@ -1,9 +1,9 @@
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.core.permissions import HasRole
+from apps.core.schema import SchemaAPIView
 from apps.grades.models import Grade
 from apps.parent_portal.models import (
     ParentAppointment,
@@ -105,7 +105,7 @@ def _require_perm(request, child, perm):
     return None
 
 
-class ParentChildrenView(APIView):
+class ParentChildrenView(SchemaAPIView):
     """GET /parent/children — seulement les enfants du parent connecté."""
 
     permission_classes = [IsParent]
@@ -116,7 +116,7 @@ class ParentChildrenView(APIView):
         )
 
 
-class ParentLinkChildView(APIView):
+class ParentLinkChildView(SchemaAPIView):
     """POST /parent/children/link — rattacher un enfant à son compte.
 
     Deux preuves acceptées (maquette écran 24) :
@@ -186,7 +186,7 @@ class ParentLinkChildView(APIView):
         ).exists()
 
 
-class ChildScopedView(APIView):
+class ChildScopedView(SchemaAPIView):
     """Base : résout l'enfant scopé au parent — jamais d'accès croisé."""
 
     permission_classes = [IsParent]
@@ -329,6 +329,8 @@ class ParentRequestViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ParentRequest.all_objects.none()
         return ParentRequest.all_objects.filter(parent=self.request.user)
 
     def perform_create(self, serializer):
@@ -352,6 +354,8 @@ class ParentAppointmentViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ParentAppointment.all_objects.none()
         return ParentAppointment.all_objects.filter(parent=self.request.user)
 
     def perform_create(self, serializer):
@@ -374,6 +378,8 @@ class ParentMessageViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ParentMessage.all_objects.none()
         return ParentMessage.all_objects.filter(parent=self.request.user)
 
     def perform_create(self, serializer):
@@ -391,7 +397,7 @@ class ParentMessageViewSet(viewsets.ModelViewSet):
         )
 
 
-class ParentNotificationsView(APIView):
+class ParentNotificationsView(SchemaAPIView):
     """GET /parent/notifications — notifications push du parent."""
 
     permission_classes = [IsParent]
@@ -595,7 +601,7 @@ class ChildPaymentInitiateView(ChildScopedView):
         )
 
 
-class ParentPaymentStatusView(APIView):
+class ParentPaymentStatusView(SchemaAPIView):
     """GET /parent/payments/{id}/status — suivi de la transaction."""
 
     permission_classes = [IsParent]
@@ -692,7 +698,7 @@ class ChildGuardiansView(ChildScopedView):
         )
 
 
-class ParentPushTokenView(APIView):
+class ParentPushTokenView(SchemaAPIView):
     """POST /parent/push-token — enregistre le token FCM/APNs (upsert).
     DELETE /parent/push-token — désenregistre {token}."""
 

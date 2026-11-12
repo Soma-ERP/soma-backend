@@ -49,7 +49,7 @@ class AbsenceRecordSerializer(serializers.ModelSerializer):
             "registered_by",
         ]
 
-    def get_registered_by(self, obj):
+    def get_registered_by(self, obj) -> str:
         user = obj.roll_call.registered_by
         return user.get_full_name() if user else ""
 

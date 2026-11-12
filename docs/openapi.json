@@ -53,7 +53,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -97,7 +97,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -155,7 +155,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -213,7 +213,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -239,7 +239,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -303,7 +303,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -341,7 +341,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -396,7 +396,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -442,7 +442,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -499,7 +499,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -545,7 +545,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -568,15 +568,42 @@
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AcceptInviteRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AcceptInviteRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AcceptInviteRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AcceptInvite"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -587,9 +614,29 @@
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePasswordRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePasswordRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePasswordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -605,15 +652,42 @@
                 "tags": [
                     "v1"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Login"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -624,14 +698,40 @@
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LogoutRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LogoutRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LogoutRequest"
+                            }
+                        }
+                    }
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Logout"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -639,18 +739,43 @@
         "/api/v1/auth/logout-all": {
             "post": {
                 "operationId": "v1_auth_logout_all_create",
-                "description": "POST /auth/logout-all — déconnexion globale : refresh blacklisté +\ntous les postes de l'utilisateur révoqués (poste volé/perdu).",
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LogoutRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LogoutRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LogoutRequest"
+                            }
+                        }
+                    }
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Logout"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -663,12 +788,19 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -676,19 +808,45 @@
         "/api/v1/auth/parent/request-otp": {
             "post": {
                 "operationId": "v1_auth_parent_request_otp_create",
-                "description": "POST /auth/parent/request-otp — code SMS 6 chiffres (login passwordless / liaison).\n\nRéponse toujours générique : on ne révèle ni l'existence du compte ni\nl'éligibilité du numéro. Le SMS n'est envoyé que si le numéro correspond :\n- purpose=login → un compte PARENT avec ce téléphone ;\n- purpose=link  → un élève dont le contact parent est ce numéro.",
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OtpRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OtpRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OtpRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OtpRequest"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -696,19 +854,45 @@
         "/api/v1/auth/parent/verify-otp": {
             "post": {
                 "operationId": "v1_auth_parent_verify_otp_create",
-                "description": "POST /auth/parent/verify-otp — échange le code contre une session JWT.\n\npurpose=login → {token, refreshToken, user} (même contrat que /auth/login)\npurpose=link  → {verified: true} — la liaison se fait ensuite via\n                POST /parent/children/link (fenêtre de 10 min).",
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OtpVerifyRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OtpVerifyRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OtpVerifyRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OtpVerify"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -719,15 +903,42 @@
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetRequestRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasswordResetRequest"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -738,15 +949,42 @@
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetConfirmRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetConfirmRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetConfirmRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PasswordResetConfirm"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -754,18 +992,44 @@
         "/api/v1/auth/pin": {
             "put": {
                 "operationId": "v1_auth_pin_update",
-                "description": "PUT /auth/pin — définit/remplace le PIN (exige le mot de passe).",
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetPinRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetPinRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetPinRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SetPin"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -814,19 +1078,45 @@
         "/api/v1/auth/unlock": {
             "post": {
                 "operationId": "v1_auth_unlock_create",
-                "description": "POST /auth/unlock — déverrouille l'interface après verrouillage idle.\n\n{refreshToken, pin} → {token, refreshToken}. Le PIN seul ne suffit pas :\nle refresh du poste est toujours requis.",
                 "tags": [
                     "auth"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PinUnlockRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PinUnlockRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PinUnlockRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     },
                     {}
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PinUnlock"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -840,7 +1130,8 @@
                         "in": "path",
                         "name": "student_id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
                         "required": true
                     }
@@ -850,12 +1141,19 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Grade"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -869,7 +1167,8 @@
                         "in": "path",
                         "name": "student_id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
                         "required": true
                     }
@@ -877,14 +1176,41 @@
                 "tags": [
                     "bulletins"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GradeRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GradeRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GradeRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Grade"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -898,7 +1224,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -915,7 +1241,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -934,7 +1260,8 @@
                         "in": "path",
                         "name": "term",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
                         "required": true
                     }
@@ -944,12 +1271,19 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Grade"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -1001,7 +1335,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1039,7 +1373,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1103,7 +1437,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1141,7 +1475,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1167,7 +1501,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1206,7 +1540,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1232,8 +1566,10 @@
                         "in": "path",
                         "name": "id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) device.",
                         "required": true
                     }
                 ],
@@ -1242,7 +1578,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1281,7 +1617,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1325,7 +1661,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1363,7 +1699,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1418,7 +1754,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1482,7 +1818,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1526,7 +1862,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1564,7 +1900,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1619,7 +1955,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1677,7 +2013,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1741,7 +2077,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1785,7 +2121,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1811,8 +2147,10 @@
                         "in": "path",
                         "name": "id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) exam paper.",
                         "required": true
                     }
                 ],
@@ -1821,7 +2159,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1845,8 +2183,10 @@
                         "in": "path",
                         "name": "id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) exam paper.",
                         "required": true
                     }
                 ],
@@ -1874,7 +2214,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1900,8 +2240,10 @@
                         "in": "path",
                         "name": "id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) exam paper.",
                         "required": true
                     }
                 ],
@@ -1929,7 +2271,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1955,7 +2297,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -1967,19 +2309,46 @@
         },
         "/api/v1/finance/payments/": {
             "get": {
-                "operationId": "v1_finance_payments_retrieve",
+                "operationId": "v1_finance_payments_list",
                 "description": "GET/POST /finance/payments + reçu PDF — append-only.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Un numéro de page de l'ensemble des résultats.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "required": false,
+                        "in": "query",
+                        "description": "Nombre de résultats à retourner par page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "tags": [
                     "finance"
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedPaymentReceiptList"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             },
@@ -1989,14 +2358,41 @@
                 "tags": [
                     "finance"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentReceiptRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentReceiptRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentReceiptRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "201": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentReceipt"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -2022,12 +2418,19 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentReceipt"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -2051,14 +2454,40 @@
                 "tags": [
                     "finance"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedPaymentReceiptRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedPaymentReceiptRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedPaymentReceiptRequest"
+                            }
+                        }
+                    }
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentReceipt"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -2072,7 +2501,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2129,7 +2558,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2167,7 +2596,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2222,7 +2651,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2286,7 +2715,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2330,7 +2759,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2368,7 +2797,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2432,7 +2861,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2476,7 +2905,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2514,7 +2943,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2570,7 +2999,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2596,7 +3025,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2626,7 +3055,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2683,7 +3112,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2727,7 +3156,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2765,7 +3194,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2820,7 +3249,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2884,7 +3313,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2928,7 +3357,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -2966,7 +3395,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3021,7 +3450,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3078,7 +3507,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3104,7 +3533,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3142,7 +3571,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3187,7 +3616,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3213,7 +3642,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3270,7 +3699,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3296,8 +3725,10 @@
                         "in": "path",
                         "name": "id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) notification.",
                         "required": true
                     }
                 ],
@@ -3325,7 +3756,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3371,7 +3802,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3397,7 +3828,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3414,7 +3845,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3431,7 +3862,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3450,7 +3881,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3467,7 +3898,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3484,7 +3915,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3503,7 +3934,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3520,7 +3951,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3537,7 +3968,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3556,7 +3987,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3573,7 +4004,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3590,7 +4021,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3646,7 +4077,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3689,7 +4120,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3714,8 +4145,10 @@
                         "in": "path",
                         "name": "id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) parent appointment.",
                         "required": true
                     }
                 ],
@@ -3724,7 +4157,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3750,7 +4183,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3780,7 +4213,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3810,7 +4243,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3840,7 +4273,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3870,7 +4303,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3900,7 +4333,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3930,7 +4363,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3960,7 +4393,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -3990,7 +4423,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4018,7 +4451,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4048,7 +4481,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4078,7 +4511,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4108,7 +4541,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4138,7 +4571,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4157,7 +4590,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4213,7 +4646,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4256,7 +4689,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4281,8 +4714,10 @@
                         "in": "path",
                         "name": "id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) parent message.",
                         "required": true
                     }
                 ],
@@ -4291,7 +4726,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4317,7 +4752,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4347,7 +4782,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4366,7 +4801,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4383,7 +4818,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4440,7 +4875,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4484,7 +4919,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4510,8 +4945,10 @@
                         "in": "path",
                         "name": "id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
+                        "description": "Un(une) Chaîne UUID identifiant ce(cette) parent request.",
                         "required": true
                     }
                 ],
@@ -4520,7 +4957,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4665,7 +5102,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4709,7 +5146,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4747,7 +5184,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4803,7 +5240,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4858,7 +5295,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4894,7 +5331,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4925,7 +5362,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -4963,7 +5400,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5021,7 +5458,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5085,7 +5522,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5123,7 +5560,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5148,7 +5585,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5174,7 +5611,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5212,7 +5649,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5315,7 +5752,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5359,7 +5796,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5397,7 +5834,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5453,7 +5890,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5508,7 +5945,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5544,7 +5981,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5575,7 +6012,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5631,7 +6068,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5669,7 +6106,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5707,7 +6144,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5745,7 +6182,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5771,7 +6208,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5797,7 +6234,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5823,7 +6260,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5869,7 +6306,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5915,7 +6352,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -5941,7 +6378,8 @@
                         "in": "path",
                         "name": "grade_id",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uuid"
                         },
                         "required": true
                     }
@@ -5971,7 +6409,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6017,7 +6455,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6042,7 +6480,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6068,7 +6506,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6094,7 +6532,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6158,7 +6596,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6232,7 +6670,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6285,7 +6723,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6304,7 +6742,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6319,9 +6757,29 @@
                 "tags": [
                     "tenants"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubjectCoefsInRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubjectCoefsInRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubjectCoefsInRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6340,12 +6798,19 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TenantTypeOut"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             },
@@ -6355,14 +6820,41 @@
                 "tags": [
                     "tenants"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TenantTypeInRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TenantTypeInRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TenantTypeInRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TenantTypeOut"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -6413,7 +6905,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6457,7 +6949,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6494,7 +6986,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6548,7 +7040,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6604,7 +7096,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6662,7 +7154,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6700,7 +7192,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6756,7 +7248,7 @@
                 },
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -6793,12 +7285,20 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -6823,12 +7323,20 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "No response body"
+                        "content": {
+                            "application/zip": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
                     }
                 }
             }
@@ -6842,7 +7350,7 @@
                 ],
                 "security": [
                     {
-                        "bearerAuth": []
+                        "jwtAuth": []
                     }
                 ],
                 "responses": {
@@ -7019,6 +7527,35 @@
                 ],
                 "type": "string",
                 "description": "* `draft` - Future\n* `active` - En cours\n* `closed` - Clôturée"
+            },
+            "AcceptInvite": {
+                "type": "object",
+                "properties": {
+                    "invite_token": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "invite_token"
+                ]
+            },
+            "AcceptInviteRequest": {
+                "type": "object",
+                "properties": {
+                    "invite_token": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "invite_token",
+                    "new_password"
+                ]
             },
             "ActionEnum": {
                 "enum": [
@@ -7251,6 +7788,33 @@
                     "author",
                     "title"
                 ]
+            },
+            "ChangePasswordRequest": {
+                "type": "object",
+                "properties": {
+                    "current_password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 1
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "current_password",
+                    "new_password"
+                ]
+            },
+            "ChannelEnum": {
+                "enum": [
+                    "email",
+                    "sms"
+                ],
+                "type": "string",
+                "description": "* `email` - email\n* `sms` - sms"
             },
             "Classroom": {
                 "type": "object",
@@ -7819,6 +8383,38 @@
                     "student_name"
                 ]
             },
+            "GradeRequest": {
+                "type": "object",
+                "properties": {
+                    "evaluation": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "student": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "score": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "evaluation",
+                    "score",
+                    "student"
+                ]
+            },
+            "InstallmentEnum": {
+                "enum": [
+                    "Tranche 1",
+                    "Tranche 2",
+                    "Solde Complet"
+                ],
+                "type": "string",
+                "description": "* `Tranche 1` - T1\n* `Tranche 2` - T2\n* `Solde Complet` - Full"
+            },
             "LanguageSectionEnum": {
                 "enum": [
                     "francophone",
@@ -7920,6 +8516,55 @@
                     "out_date",
                     "student"
                 ]
+            },
+            "Login": {
+                "type": "object",
+                "properties": {
+                    "identifier": {
+                        "type": "string",
+                        "description": "Email (ou téléphone à terme)"
+                    }
+                },
+                "required": [
+                    "identifier"
+                ]
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "identifier": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Email (ou téléphone à terme)"
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "identifier",
+                    "password"
+                ]
+            },
+            "Logout": {
+                "type": "object",
+                "description": "Corps du logout : refresh token à blacklister (optionnel — idempotent).",
+                "properties": {
+                    "refresh_token": {
+                        "type": "string"
+                    }
+                }
+            },
+            "LogoutRequest": {
+                "type": "object",
+                "description": "Corps du logout : refresh token à blacklister (optionnel — idempotent).",
+                "properties": {
+                    "refresh_token": {
+                        "type": "string"
+                    }
+                }
             },
             "MedicalRecord": {
                 "type": "object",
@@ -8292,6 +8937,100 @@
                     "motif",
                     "student",
                     "time"
+                ]
+            },
+            "OtpRequest": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "purpose": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PurposeEnum"
+                            }
+                        ],
+                        "default": "login"
+                    }
+                },
+                "required": [
+                    "phone"
+                ]
+            },
+            "OtpRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                    },
+                    "purpose": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PurposeEnum"
+                            }
+                        ],
+                        "default": "login"
+                    }
+                },
+                "required": [
+                    "phone"
+                ]
+            },
+            "OtpVerify": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "code": {
+                        "type": "string",
+                        "maxLength": 6,
+                        "minLength": 6
+                    },
+                    "purpose": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PurposeEnum"
+                            }
+                        ],
+                        "default": "login"
+                    }
+                },
+                "required": [
+                    "code",
+                    "phone"
+                ]
+            },
+            "OtpVerifyRequest": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                    },
+                    "code": {
+                        "type": "string",
+                        "minLength": 6,
+                        "maxLength": 6
+                    },
+                    "purpose": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PurposeEnum"
+                            }
+                        ],
+                        "default": "login"
+                    }
+                },
+                "required": [
+                    "code",
+                    "phone"
                 ]
             },
             "PaginatedAbsenceRecordList": {
@@ -8821,6 +9560,37 @@
                     }
                 }
             },
+            "PaginatedPaymentReceiptList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PaymentReceipt"
+                        }
+                    }
+                }
+            },
             "PaginatedStudentList": {
                 "type": "object",
                 "required": [
@@ -9260,6 +10030,79 @@
                 "type": "string",
                 "description": "* `pending` - En attente\n* `approved` - Approuvée\n* `rejected` - Rejetée\n* `done` - Traitée"
             },
+            "PasswordResetConfirm": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string"
+                    },
+                    "otp": {
+                        "type": "string",
+                        "maxLength": 6
+                    }
+                }
+            },
+            "PasswordResetConfirmRequest": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "otp": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 6
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "new_password"
+                ]
+            },
+            "PasswordResetRequest": {
+                "type": "object",
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "channel": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ChannelEnum"
+                            }
+                        ],
+                        "default": "email"
+                    }
+                },
+                "required": [
+                    "identifier"
+                ]
+            },
+            "PasswordResetRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "identifier": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "channel": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ChannelEnum"
+                            }
+                        ],
+                        "default": "email"
+                    }
+                },
+                "required": [
+                    "identifier"
+                ]
+            },
             "PatchedAbsenceRecordRequest": {
                 "type": "object",
                 "description": "Shape `AbsenceRecord` du frontend.",
@@ -9514,6 +10357,32 @@
                     }
                 }
             },
+            "PatchedPaymentReceiptRequest": {
+                "type": "object",
+                "properties": {
+                    "student": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64",
+                        "description": "Montant en FCFA (entier)"
+                    },
+                    "payment_method": {
+                        "$ref": "#/components/schemas/PaymentMethodEnum"
+                    },
+                    "installment": {
+                        "$ref": "#/components/schemas/InstallmentEnum"
+                    }
+                }
+            },
             "PatchedStudentRequest": {
                 "type": "object",
                 "properties": {
@@ -9749,6 +10618,164 @@
                     }
                 }
             },
+            "PaymentMethodEnum": {
+                "enum": [
+                    "Orange Money",
+                    "MTN MoMo",
+                    "Espèces / Caisse",
+                    "Virement / Banque"
+                ],
+                "type": "string",
+                "description": "* `Orange Money` - Orange\n* `MTN MoMo` - Mtn\n* `Espèces / Caisse` - Cash\n* `Virement / Banque` - Bank"
+            },
+            "PaymentReceipt": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "receipt_number": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "student": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "student_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "matricule": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "class_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64",
+                        "description": "Montant en FCFA (entier)"
+                    },
+                    "payment_method": {
+                        "$ref": "#/components/schemas/PaymentMethodEnum"
+                    },
+                    "installment": {
+                        "$ref": "#/components/schemas/InstallmentEnum"
+                    },
+                    "cashier": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "cashier_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "pending_verification": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "amount",
+                    "cashier",
+                    "cashier_name",
+                    "class_name",
+                    "created_at",
+                    "date",
+                    "id",
+                    "installment",
+                    "matricule",
+                    "payment_method",
+                    "pending_verification",
+                    "receipt_number",
+                    "student",
+                    "student_name"
+                ]
+            },
+            "PaymentReceiptRequest": {
+                "type": "object",
+                "properties": {
+                    "student": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64",
+                        "description": "Montant en FCFA (entier)"
+                    },
+                    "payment_method": {
+                        "$ref": "#/components/schemas/PaymentMethodEnum"
+                    },
+                    "installment": {
+                        "$ref": "#/components/schemas/InstallmentEnum"
+                    }
+                },
+                "required": [
+                    "amount",
+                    "date",
+                    "installment",
+                    "payment_method",
+                    "student"
+                ]
+            },
+            "PinUnlock": {
+                "type": "object",
+                "description": "POST /auth/unlock — {refreshToken, pin} → {token}.\n\nLe refresh prouve la session du poste (coffre système), le PIN prouve\nl'utilisateur. Le PIN seul ne crée jamais de session.",
+                "properties": {
+                    "refresh_token": {
+                        "type": "string"
+                    },
+                    "pin": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "pin",
+                    "refresh_token"
+                ]
+            },
+            "PinUnlockRequest": {
+                "type": "object",
+                "description": "POST /auth/unlock — {refreshToken, pin} → {token}.\n\nLe refresh prouve la session du poste (coffre système), le PIN prouve\nl'utilisateur. Le PIN seul ne crée jamais de session.",
+                "properties": {
+                    "refresh_token": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "pin": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "pin",
+                    "refresh_token"
+                ]
+            },
             "PlanEnum": {
                 "enum": [
                     "trial",
@@ -9804,6 +10831,39 @@
                     "name",
                     "parent_phone"
                 ]
+            },
+            "PurposeEnum": {
+                "enum": [
+                    "login",
+                    "link"
+                ],
+                "type": "string",
+                "description": "* `login` - login\n* `link` - link"
+            },
+            "RoleEnum": {
+                "enum": [
+                    "SUPER_ADMIN_SOMA",
+                    "ADMIN_ETABLISSEMENT",
+                    "PROVISEUR",
+                    "PRINCIPAL",
+                    "DIRECTEUR_PRIMAIRE",
+                    "DIRECTEUR_ETUDES",
+                    "CENSEUR",
+                    "PREFET",
+                    "SURVEILLANT",
+                    "INTERNAT",
+                    "SECRETAIRE",
+                    "BIBLIOTHECAIRE",
+                    "INTENDANT",
+                    "CAISSIER",
+                    "INFIRMIERE",
+                    "ENSEIGNANT",
+                    "INSTITUTEUR",
+                    "CONSEILLER_ORIENTATION",
+                    "PARENT"
+                ],
+                "type": "string",
+                "description": "* `SUPER_ADMIN_SOMA` - Super Admin Soma\n* `ADMIN_ETABLISSEMENT` - Admin Etablissement\n* `PROVISEUR` - Proviseur\n* `PRINCIPAL` - Principal\n* `DIRECTEUR_PRIMAIRE` - Directeur Primaire\n* `DIRECTEUR_ETUDES` - Directeur Etudes\n* `CENSEUR` - Censeur\n* `PREFET` - Prefet\n* `SURVEILLANT` - Surveillant\n* `INTERNAT` - Internat\n* `SECRETAIRE` - Secretaire\n* `BIBLIOTHECAIRE` - Bibliothecaire\n* `INTENDANT` - Intendant\n* `CAISSIER` - Caissier\n* `INFIRMIERE` - Infirmiere\n* `ENSEIGNANT` - Enseignant\n* `INSTITUTEUR` - Instituteur\n* `CONSEILLER_ORIENTATION` - Conseiller Orientation\n* `PARENT` - Parent"
             },
             "RollCallInput": {
                 "type": "object",
@@ -10101,6 +11161,39 @@
                 "type": "string",
                 "description": "* `T1` - Trimestre 1\n* `T2` - Trimestre 2\n* `T3` - Trimestre 3"
             },
+            "SetPin": {
+                "type": "object",
+                "description": "PUT /auth/pin — définit ou change le PIN. Exige le mot de passe :\n\nune session déverrouillée seule ne suffit pas à créer/modifier le PIN,\nsinon n'importe qui passant sur un poste ouvert pourrait le voler.",
+                "properties": {
+                    "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{4,8}$"
+                    }
+                },
+                "required": [
+                    "pin"
+                ]
+            },
+            "SetPinRequest": {
+                "type": "object",
+                "description": "PUT /auth/pin — définit ou change le PIN. Exige le mot de passe :\n\nune session déverrouillée seule ne suffit pas à créer/modifier le PIN,\nsinon n'importe qui passant sur un poste ouvert pourrait le voler.",
+                "properties": {
+                    "pin": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^\\d{4,8}$"
+                    },
+                    "current_password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "current_password",
+                    "pin"
+                ]
+            },
             "Status436Enum": {
                 "enum": [
                     "pending",
@@ -10196,7 +11289,7 @@
                         "readOnly": true
                     },
                     "sanctions_count": {
-                        "type": "string",
+                        "type": "integer",
                         "readOnly": true
                     },
                     "blood_group": {
@@ -10369,6 +11462,21 @@
                 "required": [
                     "id",
                     "name"
+                ]
+            },
+            "SubjectCoefsInRequest": {
+                "type": "object",
+                "properties": {
+                    "subjectCoefs": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                },
+                "required": [
+                    "subjectCoefs"
                 ]
             },
             "SubscriptionStatusEnum": {
@@ -11166,6 +12274,29 @@
                     "type"
                 ]
             },
+            "TenantTypeInRequest": {
+                "type": "object",
+                "properties": {
+                    "tenantType": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "tenantType"
+                ]
+            },
+            "TenantTypeOut": {
+                "type": "object",
+                "properties": {
+                    "tenantType": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "tenantType"
+                ]
+            },
             "TermEnum": {
                 "enum": [
                     "T1",
@@ -11215,10 +12346,145 @@
                 ],
                 "type": "string",
                 "description": "* `primaire` - École primaire\n* `college` - Collège\n* `lycee` - Lycée\n* `college_lycee` - Collège & Lycée\n* `secondaire` - Secondaire (collège/lycée)\n* `technique` - Enseignement technique\n* `superieur` - Enseignement supérieur"
+            },
+            "User": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Prénom"
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nom"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "role": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RoleEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/UserStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "tenant": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "tenant_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "tenant_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "tenant_language_section": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "must_change_password": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "has_pin": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "idle_lock_minutes": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "pending_invite_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "visible_modules": {
+                        "type": "array",
+                        "items": {},
+                        "description": "Modules actifs ∩ droits du rôle — sidebar prête à l'emploi.",
+                        "readOnly": true
+                    },
+                    "type_profile": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "Structure propre au type d'établissement (rôles, cycles,\névaluation, périodes localisées) — le primaire ne voit jamais\nles éléments du secondaire, et inversement.",
+                        "readOnly": true
+                    },
+                    "date_joined": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Date d’inscription"
+                    }
+                },
+                "required": [
+                    "date_joined",
+                    "email",
+                    "first_name",
+                    "has_pin",
+                    "id",
+                    "idle_lock_minutes",
+                    "last_name",
+                    "must_change_password",
+                    "name",
+                    "pending_invite_id",
+                    "phone",
+                    "role",
+                    "status",
+                    "tenant",
+                    "tenant_language_section",
+                    "tenant_name",
+                    "tenant_type",
+                    "type_profile",
+                    "visible_modules"
+                ]
+            },
+            "UserStatusEnum": {
+                "enum": [
+                    "invited",
+                    "active",
+                    "suspended",
+                    "revoked"
+                ],
+                "type": "string",
+                "description": "* `invited` - Invité\n* `active` - Actif\n* `suspended` - Suspendu\n* `revoked` - Révoqué"
             }
         },
         "securitySchemes": {
-            "bearerAuth": {
+            "jwtAuth": {
                 "type": "http",
                 "scheme": "bearer",
                 "bearerFormat": "JWT"

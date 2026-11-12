@@ -1,14 +1,15 @@
 from django.core import signing
 from django.http import FileResponse, HttpResponse
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiTypes, extend_schema, inline_serializer
+from rest_framework import serializers as drf_serializers
 from rest_framework import status
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.accounts.models import Device, Invite
 from apps.accounts.services import send_invite
 from apps.core.permissions import HasRole, IsAdminEtablissement, IsSuperAdminSoma
+from apps.core.schema import SchemaAPIView
 from apps.tenants.license import issue_license_token, subscription_state
 from apps.tenants.models import Tenant
 
@@ -23,7 +24,7 @@ class IsSuperAdminOrTenantAdmin(HasRole):
 
 
 @extend_schema(tags=["license"])
-class LicenseStatusView(APIView):
+class LicenseStatusView(SchemaAPIView):
     """GET /license/status — état abonnement + jeton de licence signé."""
 
     def get(self, request):
@@ -44,7 +45,7 @@ class LicenseStatusView(APIView):
 
 
 @extend_schema(tags=["installers"])
-class InstallerLatestView(APIView):
+class InstallerLatestView(SchemaAPIView):
     """GET /installers/latest — lien signé de l'installateur (+ sha256).
 
     En prod l'URL est un lien signé CDN à TTL court ; ici on renvoie la conf
@@ -61,7 +62,7 @@ class InstallerLatestView(APIView):
 
 
 @extend_schema(tags=["tenants"])
-class ResendInviteView(APIView):
+class ResendInviteView(SchemaAPIView):
     """POST /invites/{id}/resend — renvoie l'invitation (email/sms/both)."""
 
     permission_classes = [HasRole.with_roles("SUPER_ADMIN_SOMA", "ADMIN_ETABLISSEMENT")]
@@ -87,8 +88,11 @@ class ResendInviteView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-@extend_schema(tags=["tenants"])
-class TenantExportView(APIView):
+@extend_schema(
+    tags=["tenants"],
+    responses={(200, "application/zip"): OpenApiTypes.BINARY},
+)
+class TenantExportView(SchemaAPIView):
     """GET /tenants/{id}/export — export complet CSV (portabilité, 90 j)."""
 
     permission_classes = [IsSuperAdminOrTenantAdmin]
@@ -148,8 +152,11 @@ class TenantExportView(APIView):
         return FileResponse(buffer, as_attachment=True, filename=f"export-{tenant.pk}.zip")
 
 
-@extend_schema(tags=["tenants"])
-class TenantActivationFileView(APIView):
+@extend_schema(
+    tags=["tenants"],
+    responses={(200, "application/json"): OpenApiTypes.BINARY},
+)
+class TenantActivationFileView(SchemaAPIView):
     """POST /tenants/{id}/activation-file — fichier signé pour les
     établissements certifiés sans aucune connexion (clé USB)."""
 
@@ -178,8 +185,16 @@ class TenantActivationFileView(APIView):
         return response
 
 
-@extend_schema(tags=["tenants"])
-class TenantTypeView(APIView):
+@extend_schema(
+    tags=["tenants"],
+    request=inline_serializer(
+        "TenantTypeIn", fields={"tenantType": drf_serializers.CharField()}
+    ),
+    responses=inline_serializer(
+        "TenantTypeOut", fields={"tenantType": drf_serializers.CharField()}
+    ),
+)
+class TenantTypeView(SchemaAPIView):
     """GET/PUT /tenant/type — adapte écrans/vocabulaire selon le type."""
 
     permission_classes = [IsAdminEtablissement]
@@ -204,8 +219,19 @@ class TenantTypeView(APIView):
         return Response({"tenantType": tenant_type})
 
 
-@extend_schema(tags=["tenants"])
-class TenantSubjectCoefficientsView(APIView):
+_coef_fields = {
+    "subjectCoefs": drf_serializers.DictField(
+        child=drf_serializers.IntegerField(min_value=1)
+    )
+}
+
+
+@extend_schema(
+    tags=["tenants"],
+    request=inline_serializer("SubjectCoefsIn", fields=_coef_fields),
+    responses=inline_serializer("SubjectCoefsOut", fields=_coef_fields),
+)
+class TenantSubjectCoefficientsView(SchemaAPIView):
     """GET/PUT /tenant/subject-coefficients — coefficients par matière
     pour le calcul pondéré des bulletins."""
 

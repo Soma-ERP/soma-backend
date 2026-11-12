@@ -41,26 +41,26 @@ class UserSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_pending_invite_id(self, obj):
+    def get_pending_invite_id(self, obj) -> str | None:
         invite = obj.invites.filter(status="pending").first()
         return str(invite.id) if invite else None
 
-    def get_name(self, obj):
+    def get_name(self, obj) -> str:
         return obj.get_full_name() or obj.email
 
-    def get_tenant_name(self, obj):
+    def get_tenant_name(self, obj) -> str | None:
         return str(obj.tenant) if obj.tenant else None
 
-    def get_tenant_type(self, obj):
+    def get_tenant_type(self, obj) -> str | None:
         return obj.tenant.type if obj.tenant else None
 
-    def get_tenant_language_section(self, obj):
+    def get_tenant_language_section(self, obj) -> str | None:
         return obj.tenant.language_section if obj.tenant else None
 
-    def get_idle_lock_minutes(self, obj):
+    def get_idle_lock_minutes(self, obj) -> int:
         return obj.tenant.idle_lock_minutes if obj.tenant else 10
 
-    def get_visible_modules(self, obj):
+    def get_visible_modules(self, obj) -> list:
         """Modules actifs ∩ droits du rôle — sidebar prête à l'emploi."""
         from apps.tenants.constants import ROLE_VISIBLE_MODULES
 
@@ -74,7 +74,7 @@ class UserSerializer(serializers.ModelSerializer):
         visible = ROLE_VISIBLE_MODULES.get(obj.role)
         return sorted(active) if visible is None else sorted(active & visible)
 
-    def get_type_profile(self, obj):
+    def get_type_profile(self, obj) -> dict:
         """Structure propre au type d'établissement (rôles, cycles,
         évaluation, périodes localisées) — le primaire ne voit jamais
         les éléments du secondaire, et inversement."""
@@ -322,3 +322,9 @@ class OtpVerifySerializer(serializers.Serializer):
     purpose = serializers.ChoiceField(
         choices=["login", "link"], required=False, default="login"
     )
+
+
+class LogoutSerializer(serializers.Serializer):
+    """Corps du logout : refresh token à blacklister (optionnel — idempotent)."""
+
+    refresh_token = serializers.CharField(required=False, allow_blank=True)

@@ -3,13 +3,13 @@ from django.db.models.functions import Coalesce, TruncMonth
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.academics.models import AcademicYear
+from apps.core.schema import SchemaAPIView
 
 
 @extend_schema(tags=["dashboard"])
-class DashboardStatsView(APIView):
+class DashboardStatsView(SchemaAPIView):
     """GET /dashboard/stats?academicYear= — agrégats de l'écran d'accueil.
 
     Tous les compteurs sont calculés sur les modèles tenant-scopés réels

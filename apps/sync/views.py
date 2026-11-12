@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Device
+from apps.core.schema import SchemaAPIView
 from apps.sync.handlers import HANDLERS
 from apps.sync.models import DeviceSyncState, NumberRange, PushReceipt, SyncChangeLog
 from apps.sync.serializers import (
@@ -141,7 +142,7 @@ class SyncPushView(APIView):
 
 
 @extend_schema(tags=["sync"])
-class SyncPullView(APIView):
+class SyncPullView(SchemaAPIView):
     """GET /sync/pull?since={watermark} — delta incrémental paginé."""
 
     def get(self, request):

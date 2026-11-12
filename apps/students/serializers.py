@@ -46,7 +46,7 @@ class StudentSerializer(serializers.ModelSerializer):
             "created_at",
         ]
 
-    def get_sanctions_count(self, obj):
+    def get_sanctions_count(self, obj) -> int:
         return obj.sanctions.filter(status="Appliqué").count()
 
 

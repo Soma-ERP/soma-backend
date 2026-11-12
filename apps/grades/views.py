@@ -1,10 +1,10 @@
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.core.permissions import HasRole
+from apps.core.schema import SchemaAPIView
 from apps.documents.services import PdfUnavailableError, render_pdf
 from apps.grades.models import BulletinConfig, Evaluation, ExamPaper, Grade
 from apps.grades.serializers import (
@@ -45,6 +45,8 @@ class ExamPaperViewSet(viewsets.ModelViewSet):
         return super().get_permissions()
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ExamPaper.objects.none()
         qs = ExamPaper.objects.select_related("teacher", "classroom")
         if self.request.user.role in ("ENSEIGNANT", "INSTITUTEUR"):
             teacher = Teacher.objects.filter(user=self.request.user).first()
@@ -121,7 +123,7 @@ class GradeViewSet(viewsets.ModelViewSet):
 
 
 @extend_schema(tags=["bulletins"])
-class BulletinConfigView(APIView):
+class BulletinConfigView(SchemaAPIView):
     """GET/PUT /bulletins/config — modèle choisi par l'établissement."""
 
     def get_permissions(self):
@@ -150,6 +152,8 @@ class BulletinViewSet(viewsets.GenericViewSet):
 
     lookup_url_kwarg = "student_id"
     lookup_field = "student_id"
+    serializer_class = GradeSerializer
+    queryset = Grade.objects.none()
 
     def get_permissions(self):
         if self.action in ("generate", "period"):
@@ -249,6 +253,9 @@ class BulletinViewSet(viewsets.GenericViewSet):
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
+    @extend_schema(
+        parameters=[OpenApiParameter("term", OpenApiTypes.UUID, OpenApiParameter.PATH)]
+    )
     @action(detail=False, methods=["get"], url_path=r"period/(?P<term>[^/.]+)")
     def period(self, request, term=None):
         """GET /bulletins/period/{termId} — bulletins d'un trimestre + statut."""

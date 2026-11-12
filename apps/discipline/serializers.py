@@ -28,7 +28,7 @@ class DisciplineSanctionSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at"]
 
-    def get_issued_by_name(self, obj):
+    def get_issued_by_name(self, obj) -> str:
         return obj.issued_by.get_full_name() if obj.issued_by else ""
 
 

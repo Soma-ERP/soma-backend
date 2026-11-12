@@ -8,9 +8,9 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.core.permissions import HasRole
+from apps.core.schema import SchemaAPIView
 from apps.documents.services import PdfUnavailableError, render_pdf
 from apps.students.models import AdmissionRequest, Student
 from apps.students.serializers import (
@@ -143,7 +143,7 @@ class StudentViewSet(viewsets.ModelViewSet):
 
 
 @extend_schema(tags=["students"], request=PublicAdmissionSerializer)
-class PublicAdmissionView(APIView):
+class PublicAdmissionView(SchemaAPIView):
     """POST /public/{tenant_id}/admissions — candidature depuis le site web (sans auth)."""
 
     permission_classes = [permissions.AllowAny]

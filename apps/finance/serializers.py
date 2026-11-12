@@ -29,7 +29,7 @@ class PaymentReceiptSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "receipt_number", "cashier", "pending_verification", "created_at"]
 
-    def get_cashier_name(self, obj):
+    def get_cashier_name(self, obj) -> str:
         return obj.cashier.get_full_name() if obj.cashier else ""
 
 

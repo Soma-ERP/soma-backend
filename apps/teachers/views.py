@@ -4,7 +4,7 @@ from io import StringIO
 from django.http import HttpResponse
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -278,6 +278,11 @@ class TeacherMeViewSet(viewsets.GenericViewSet):
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("grade_id", OpenApiTypes.UUID, OpenApiParameter.PATH)
+        ]
+    )
     @action(detail=False, methods=["put"], url_path=r"grades/(?P<grade_id>[^/.]+)")
     def update_grade(self, request, grade_id=None):
         """PUT /teachers/me/grades/{id} — correction avant publication."""

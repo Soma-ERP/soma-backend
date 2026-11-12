@@ -6,7 +6,6 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.accounts.models import User
 from apps.accounts.serializers import AdminCreateUserSerializer, UserSerializer
@@ -16,6 +15,7 @@ from apps.core.permissions import (
     IsAdminEtablissement,
     IsSuperAdminSoma,
 )
+from apps.core.schema import SchemaAPIView
 from apps.tenants.constants import CORE_MODULES, DEFAULT_MODULES, ROLE_REQUIRED_MODULE
 from apps.tenants.models import ModuleCatalog, Tenant, TenantModule
 from apps.tenants.serializers import (
@@ -268,7 +268,7 @@ class TenantViewSet(viewsets.ModelViewSet):
 
 
 @extend_schema(tags=["modules"])
-class ModuleCatalogView(APIView):
+class ModuleCatalogView(SchemaAPIView):
     """GET /modules — catalogue disponible pour le type + plan du tenant."""
 
     def get(self, request):
@@ -347,7 +347,7 @@ class TenantModuleViewSet(viewsets.GenericViewSet, mixins.ListModelMixin):
 
 
 @extend_schema(tags=["onboarding"])
-class OnboardingView(APIView):
+class OnboardingView(SchemaAPIView):
     """Wizard d'installation — GET status / PATCH profile|structure / POST complete."""
 
     permission_classes = [IsAdminEtablissement]

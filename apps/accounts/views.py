@@ -18,6 +18,7 @@ from apps.accounts.serializers import (
     DeviceCreateSerializer,
     DeviceSerializer,
     LoginSerializer,
+    LogoutSerializer,
     OtpRequestSerializer,
     OtpVerifySerializer,
     PasswordResetConfirmSerializer,
@@ -38,6 +39,7 @@ def _client_ip(request):
 
 
 class LoginView(APIView):
+    serializer_class = LoginSerializer
     permission_classes = [AllowAny]
     throttle_scope = "login"  # anti brute-force : 10 tentatives/min/IP
 
@@ -62,6 +64,7 @@ class LoginView(APIView):
 
 @extend_schema(tags=["auth"])
 class ParentRequestOtpView(APIView):
+    serializer_class = OtpRequestSerializer
     """POST /auth/parent/request-otp — code SMS 6 chiffres (login passwordless / liaison).
 
     Réponse toujours générique : on ne révèle ni l'existence du compte ni
@@ -113,6 +116,7 @@ class ParentRequestOtpView(APIView):
 
 @extend_schema(tags=["auth"])
 class ParentVerifyOtpView(APIView):
+    serializer_class = OtpVerifySerializer
     """POST /auth/parent/verify-otp — échange le code contre une session JWT.
 
     purpose=login → {token, refreshToken, user} (même contrat que /auth/login)
@@ -168,6 +172,7 @@ class RefreshView(TokenRefreshView):
 
 @extend_schema(tags=["auth"])
 class LogoutView(APIView):
+    serializer_class = LogoutSerializer
     def post(self, request):
         refresh_token = request.data.get("refresh_token")
         if refresh_token:
@@ -179,6 +184,7 @@ class LogoutView(APIView):
 
 @extend_schema(tags=["auth"])
 class LogoutAllView(APIView):
+    serializer_class = LogoutSerializer
     """POST /auth/logout-all — déconnexion globale : refresh blacklisté +
     tous les postes de l'utilisateur révoqués (poste volé/perdu)."""
 
@@ -195,12 +201,14 @@ class LogoutAllView(APIView):
 
 @extend_schema(tags=["auth"])
 class MeView(APIView):
+    serializer_class = UserSerializer
     def get(self, request):
         return Response(UserSerializer(request.user).data)
 
 
 @extend_schema(tags=["auth"])
 class ChangePasswordView(APIView):
+    serializer_class = ChangePasswordSerializer
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
@@ -212,6 +220,7 @@ class ChangePasswordView(APIView):
 
 @extend_schema(tags=["auth"])
 class AcceptInviteView(APIView):
+    serializer_class = AcceptInviteSerializer
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -223,6 +232,7 @@ class AcceptInviteView(APIView):
 
 @extend_schema(tags=["auth"])
 class PasswordResetView(APIView):
+    serializer_class = PasswordResetRequestSerializer
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -239,6 +249,7 @@ class PasswordResetView(APIView):
 
 @extend_schema(tags=["auth"])
 class PasswordResetConfirmView(APIView):
+    serializer_class = PasswordResetConfirmSerializer
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -265,6 +276,7 @@ class PasswordResetConfirmView(APIView):
 
 @extend_schema(tags=["auth"])
 class SetPinView(APIView):
+    serializer_class = SetPinSerializer
     """PUT /auth/pin — définit/remplace le PIN (exige le mot de passe)."""
 
     def put(self, request):
@@ -276,6 +288,7 @@ class SetPinView(APIView):
 
 @extend_schema(tags=["auth"])
 class PinUnlockView(APIView):
+    serializer_class = PinUnlockSerializer
     """POST /auth/unlock — déverrouille l'interface après verrouillage idle.
 
     {refreshToken, pin} → {token, refreshToken}. Le PIN seul ne suffit pas :
@@ -303,6 +316,8 @@ class DeviceViewSet(viewsets.GenericViewSet, mixins.CreateModelMixin, mixins.Des
     serializer_class = DeviceSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Device.objects.none()
         user = self.request.user
         if user.role in ("SUPER_ADMIN_SOMA", "ADMIN_ETABLISSEMENT"):
             qs = Device.objects.select_related("user")

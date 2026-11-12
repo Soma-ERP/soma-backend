@@ -4,9 +4,9 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.core.permissions import HasRole
+from apps.core.schema import SchemaAPIView
 from apps.documents.services import PdfUnavailableError, render_pdf
 from apps.finance.models import PaymentReceipt
 from apps.finance.serializers import (
@@ -32,6 +32,7 @@ class PaymentViewSet(viewsets.GenericViewSet):
 
     filter_backends = [DjangoFilterBackend]
     permission_classes = [HasRole.with_roles(*FINANCE_ROLES)]
+    serializer_class = PaymentReceiptSerializer
 
     def get_queryset(self):
         qs = PaymentReceipt.objects.select_related("student", "cashier")
@@ -85,7 +86,7 @@ class PaymentViewSet(viewsets.GenericViewSet):
 
 
 @extend_schema(tags=["finance"])
-class ArrearsView(APIView):
+class ArrearsView(SchemaAPIView):
     """GET /finance/arrears — élèves insolvables / en retard de paiement."""
 
     permission_classes = [HasRole.with_roles(*FINANCE_ROLES)]
@@ -113,7 +114,7 @@ class ArrearsView(APIView):
 
 
 @extend_schema(tags=["finance"])
-class SmsRemindersView(APIView):
+class SmsRemindersView(SchemaAPIView):
     """POST /finance/sms-reminders — relance mise en demeure aux parents."""
 
     permission_classes = [HasRole.with_roles(*FINANCE_ROLES)]
